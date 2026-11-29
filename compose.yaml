@@ -1,0 +1,30 @@
+services:
+  postgresdb:
+    image: postgres:18.4-alpine3.22 # ! CHANGE VERSION IMAGE IF NECESARY
+    container_name: ${DB_HOST}
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db:/var/lib/postgresql/data
+    ports:
+      - '${DB_PORT}:5432'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'pg_isready',
+          '-U',
+          '${DB_USER}',
+          '-d',
+          '${DB_PASSWORD}'
+        ]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+
+
+volumes:
+  db:
+    external: false

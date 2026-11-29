@@ -1,0 +1,127 @@
+# * secret
+apiVersion: v1
+kind: Secret
+metadata:
+  name: postgres-db-envs
+type: Opaque
+data:
+  db_user: cG9zdGdyZXM= # ? -> postgres
+  db_password: cG9zdGdyZXM= # ? -> postgres
+
+# ---
+# # * pv (Ubuntu / Minikube host persistence via minikube mount)
+# apiVersion: v1
+# kind: PersistentVolume
+# metadata:
+#   name: postgres-pv
+#   labels:
+#     type: local
+#     volume: local-pv # ? this is the label to match this pv
+# spec:
+#   storageClassName: local-storage
+#   capacity:
+#     storage: 1Gi
+#   accessModes:
+#     - ReadWriteOnce
+#   persistentVolumeReclaimPolicy: Retain # Retain -> persist data when reload service | Delete -> dont persist data when reload
+#   hostPath:
+#     path: /mnt/postgres-data # * Ubuntu: minikube mount ~/Volumes/postgres-data-pv:/mnt/postgres-data
+#     # path: /run/desktop/mnt/host/c/Volumes/postgres-data-pv # * Windows Docker Desktop
+
+---
+# * pvc
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  # storageClassName: local-storage
+  # selector:
+  #   matchLabels:
+  #     volume: local-pv # ? this is the selector to set specific pv
+  # --- Alternative: Auto-provision & wipe on kdelf (comment out PV, storageClassName, and selector above) ---
+  storageClassName: standard
+  resources:
+    requests:
+      storage: 1Gi
+
+---
+# * deployment (pod)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-deployment
+  labels:
+    app: postgres
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:18.4-alpine3.22
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-db-envs
+                  key: db_user
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-db-envs
+                  key: db_password
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "200m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          readinessProbe: # *Indicates when the pod is ready to accept traffic
+            exec:
+              command: ["sh", "-c", "pg_isready -U $POSTGRES_USER -d postgres"] # ! its diferent command, for this works on this postgres version
+            initialDelaySeconds: 15
+            timeoutSeconds: 2
+          livenessProbe: # *Checks if the pod is alive
+            exec:
+              command: ["sh", "-c", "pg_isready -U $POSTGRES_USER -d postgres"] # ! its diferent command, for this works on this postgres version
+            initialDelaySeconds: 45
+            timeoutSeconds: 2
+          volumeMounts:
+            - name: postgres-volume
+              mountPath: /var/lib/postgresql
+      volumes:
+        - name: postgres-volume
+          persistentVolumeClaim:
+            claimName: postgres-pvc
+
+---
+# * service
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: postgres
+  name: postgres
+spec:
+  ports:
+    - name: "5432"
+      port: 5432
+      protocol: TCP
+      targetPort: 5432
+  selector:
+    app: postgres
+  type: NodePort
