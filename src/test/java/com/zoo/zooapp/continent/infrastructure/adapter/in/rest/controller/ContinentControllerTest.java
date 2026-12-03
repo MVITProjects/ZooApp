@@ -113,7 +113,7 @@ class ContinentControllerTest {
     void getAllReturnsJsonArrayOfContinentsOrEmptyArray() throws Exception {
         UUID africaId = UUID.randomUUID();
         UUID asiaId = UUID.randomUUID();
-        when(listContinentsUseCase.listAll()).thenReturn(List.of(
+        when(listContinentsUseCase.listAll(new ListContinentsQuery())).thenReturn(List.of(
                 Continent.reconstitute(africaId, "Africa"),
                 Continent.reconstitute(asiaId, "Asia")));
 
@@ -124,16 +124,18 @@ class ContinentControllerTest {
                 .andExpect(jsonPath("$[0].name").value("Africa"))
                 .andExpect(jsonPath("$[1].name").value("Asia"));
 
-        when(listContinentsUseCase.listAll()).thenReturn(List.of());
+        when(listContinentsUseCase.listAll(new ListContinentsQuery())).thenReturn(List.of());
         mockMvc.perform(get(BASE_URI))
                 .andExpect(status().isOk())
                 .andExpect(content().json("[]"));
+
+        verify(listContinentsUseCase, times(2)).listAll(new ListContinentsQuery());
     }
 
     @Test
     void getByIdReturns200WhenFoundAndProblemDetail404WhenMissing() throws Exception {
         UUID existingId = UUID.randomUUID();
-        when(getContinentByIdUseCase.getById(existingId))
+        when(getContinentByIdUseCase.getById(new GetContinentByIdQuery(existingId)))
                 .thenReturn(Continent.reconstitute(existingId, "Oceania"));
 
         mockMvc.perform(get(BASE_URI + "/" + existingId))
@@ -142,7 +144,7 @@ class ContinentControllerTest {
                 .andExpect(jsonPath("$.name").value("Oceania"));
 
         UUID missingId = UUID.randomUUID();
-        when(getContinentByIdUseCase.getById(missingId))
+        when(getContinentByIdUseCase.getById(new GetContinentByIdQuery(missingId)))
                 .thenThrow(new ContinentNotFoundException(missingId));
 
         mockMvc.perform(get(BASE_URI + "/" + missingId))

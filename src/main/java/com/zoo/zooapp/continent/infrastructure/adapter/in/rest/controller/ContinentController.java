@@ -39,14 +39,15 @@ public class ContinentController {
 
     @GetMapping
     public List<ContinentResponse> listAllContinents() {
-        return listContinentsUseCase.listAll().stream()
+        return listContinentsUseCase.listAll(continentRestMapper.toListQuery()).stream()
                 .map(continentRestMapper::toResponse)
                 .toList();
     }
 
     @GetMapping("/{id}")
     public ContinentResponse fetchContinentById(@PathVariable("id") UUID continentId) {
-        Continent found = getContinentByIdUseCase.getById(continentId);
+        Continent found = getContinentByIdUseCase.getById(
+                continentRestMapper.toGetByIdQuery(continentId));
         return continentRestMapper.toResponse(found);
     }
 

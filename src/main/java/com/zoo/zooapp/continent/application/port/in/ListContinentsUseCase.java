@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface ListContinentsUseCase {
 
-    List<Continent> listAll();
+    List<Continent> listAll(ListContinentsQuery query);
 }

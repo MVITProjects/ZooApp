@@ -1,6 +1,8 @@
 package com.zoo.zooapp.continent.infrastructure.adapter.in.rest.mapper;
 
 import com.zoo.zooapp.continent.application.port.in.CreateContinentCommand;
+import com.zoo.zooapp.continent.application.port.in.GetContinentByIdQuery;
+import com.zoo.zooapp.continent.application.port.in.ListContinentsQuery;
 import com.zoo.zooapp.continent.application.port.in.UpdateContinentCommand;
 import com.zoo.zooapp.continent.domain.model.Continent;
 import com.zoo.zooapp.continent.infrastructure.adapter.in.rest.dto.ContinentResponse;
@@ -17,6 +19,14 @@ public class ContinentRestMapper {
 
     public UpdateContinentCommand toUpdateCommand(UUID id, UpdateContinentRequest request) {
         return new UpdateContinentCommand(id, request.name());
+    }
+
+    public GetContinentByIdQuery toGetByIdQuery(UUID id) {
+        return new GetContinentByIdQuery(id);
+    }
+
+    public ListContinentsQuery toListQuery() {
+        return new ListContinentsQuery();
     }
 
     public ContinentResponse toResponse(Continent continent) {

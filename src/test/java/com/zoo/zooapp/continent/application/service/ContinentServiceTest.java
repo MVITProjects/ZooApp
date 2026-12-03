@@ -1,6 +1,8 @@
 package com.zoo.zooapp.continent.application.service;
 
 import com.zoo.zooapp.continent.application.port.in.CreateContinentCommand;
+import com.zoo.zooapp.continent.application.port.in.GetContinentByIdQuery;
+import com.zoo.zooapp.continent.application.port.in.ListContinentsQuery;
 import com.zoo.zooapp.continent.application.port.in.UpdateContinentCommand;
 import com.zoo.zooapp.continent.application.port.out.ContinentRepositoryPort;
 import com.zoo.zooapp.continent.domain.exception.ContinentAlreadyExistsException;
@@ -75,7 +77,7 @@ class ContinentServiceTest {
         Continent expected = Continent.reconstitute(id, "Asia");
         when(repository.findById(id)).thenReturn(Optional.of(expected));
 
-        Continent actual = service.getById(id);
+        Continent actual = service.getById(new GetContinentByIdQuery(id));
 
         assertThat(actual).isEqualTo(expected);
     }
@@ -85,8 +87,17 @@ class ContinentServiceTest {
         UUID id = UUID.randomUUID();
         when(repository.findById(id)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.getById(id))
+        assertThatThrownBy(() -> service.getById(new GetContinentByIdQuery(id)))
                 .isInstanceOf(ContinentNotFoundException.class);
+    }
+
+    @Test
+    void getByIdQueryRejectsNullIdAndServiceRejectsNullQuery() {
+        assertThatThrownBy(() -> new GetContinentByIdQuery(null))
+                .isInstanceOf(NullPointerException.class);
+
+        assertThatThrownBy(() -> service.getById(null))
+                .isInstanceOf(NullPointerException.class);
     }
 
     @Test
@@ -97,7 +108,13 @@ class ContinentServiceTest {
         );
         when(repository.findAll()).thenReturn(expected);
 
-        assertThat(service.listAll()).containsExactlyElementsOf(expected);
+        assertThat(service.listAll(new ListContinentsQuery())).containsExactlyElementsOf(expected);
+    }
+
+    @Test
+    void listAllRejectsNullQuery() {
+        assertThatThrownBy(() -> service.listAll(null))
+                .isInstanceOf(NullPointerException.class);
     }
 
     @Test

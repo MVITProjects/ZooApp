@@ -3,7 +3,9 @@ package com.zoo.zooapp.continent.application.service;
 import com.zoo.zooapp.continent.application.port.in.CreateContinentCommand;
 import com.zoo.zooapp.continent.application.port.in.CreateContinentUseCase;
 import com.zoo.zooapp.continent.application.port.in.DeleteContinentUseCase;
+import com.zoo.zooapp.continent.application.port.in.GetContinentByIdQuery;
 import com.zoo.zooapp.continent.application.port.in.GetContinentByIdUseCase;
+import com.zoo.zooapp.continent.application.port.in.ListContinentsQuery;
 import com.zoo.zooapp.continent.application.port.in.ListContinentsUseCase;
 import com.zoo.zooapp.continent.application.port.in.UpdateContinentCommand;
 import com.zoo.zooapp.continent.application.port.in.UpdateContinentUseCase;
@@ -40,13 +42,15 @@ public class ContinentService implements
     }
 
     @Override
-    public Continent getById(UUID id) {
-        return continentRepositoryPort.findById(id)
-                .orElseThrow(() -> new ContinentNotFoundException(id));
+    public Continent getById(GetContinentByIdQuery query) {
+        Objects.requireNonNull(query, "query must not be null");
+        return continentRepositoryPort.findById(query.id())
+                .orElseThrow(() -> new ContinentNotFoundException(query.id()));
     }
 
     @Override
-    public List<Continent> listAll() {
+    public List<Continent> listAll(ListContinentsQuery query) {
+        Objects.requireNonNull(query, "query must not be null");
         return continentRepositoryPort.findAll();
     }
 
