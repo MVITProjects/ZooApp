@@ -17,7 +17,9 @@ Organize every feature/domain module using this exact structure (adapt file exte
 │
 ├── application/                    # Use-case orchestration layer
 │   ├── port/
-│   │   ├── in/                     # Inbound Ports (Use Case interfaces / commands / queries)
+│   │   ├── in/                     # Inbound Ports (Use Case interfaces)
+│   │   │   ├── commands/           # Write/mutation input command records
+│   │   │   └── queries/            # Read input query records
 │   │   └── out/                    # Outbound Ports (Repository, Event Publisher, External Client interfaces)
 │   └── service/                    # Application Services implementing Inbound Ports
 │
@@ -26,7 +28,7 @@ Organize every feature/domain module using this exact structure (adapt file exte
     │   ├── in/                     # Driving adapters (REST controllers, GraphQL, CLI, Queue consumers)
     │   │   └── rest/
     │   │       ├── dto/            # Request/Response DTOs
-    │   │       ├── mapper/         # REST DTO <-> Use Case Command/Domain mappers
+    │   │       ├── mapper/         # REST DTO <-> Use Case Command/Query/Domain mappers
     │   │       └── controller/     # HTTP route handlers / endpoints
     │   └── out/                    # Driven adapters (Database persistence, HTTP clients, Messaging)
     │       └── persistence/
@@ -54,7 +56,7 @@ Organize every feature/domain module using this exact structure (adapt file exte
    - Always write explicit Mappers in `infrastructure` to translate between layers.
 
 3. **Explicit Ports & Granular Use Cases:**
-   - **Inbound Ports (`application/port/in`):** Define single-responsibility interfaces named after business actions (e.g., `CreateOrderUseCase`, `CancelOrderUseCase`) rather than monolithic CRUD services.
+   - **Inbound Ports (`application/port/in`):** Define single-responsibility interfaces named after business actions (e.g., `CreateOrderUseCase`, `CancelOrderUseCase`) rather than monolithic CRUD services. Place their write/mutation input records in `application/port/in/commands` and read input records in `application/port/in/queries`.
    - **Outbound Ports (`application/port/out`):** Define what the application needs from the outside world (e.g., `OrderRepositoryPort`, `PaymentGatewayPort`) using domain types in method signatures—never ORM entities.
 
 4. **Rich Domain Over Anemic Models:**

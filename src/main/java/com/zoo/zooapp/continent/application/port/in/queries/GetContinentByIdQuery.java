@@ -1,4 +1,4 @@
-package com.zoo.zooapp.continent.application.port.in;
+package com.zoo.zooapp.continent.application.port.in.queries;
 
 import java.util.Objects;
 import java.util.UUID;

@@ -1,9 +1,9 @@
 package com.zoo.zooapp.continent.infrastructure.adapter.in.rest.mapper;
 
-import com.zoo.zooapp.continent.application.port.in.CreateContinentCommand;
-import com.zoo.zooapp.continent.application.port.in.GetContinentByIdQuery;
-import com.zoo.zooapp.continent.application.port.in.ListContinentsQuery;
-import com.zoo.zooapp.continent.application.port.in.UpdateContinentCommand;
+import com.zoo.zooapp.continent.application.port.in.commands.CreateContinentCommand;
+import com.zoo.zooapp.continent.application.port.in.commands.UpdateContinentCommand;
+import com.zoo.zooapp.continent.application.port.in.queries.GetContinentByIdQuery;
+import com.zoo.zooapp.continent.application.port.in.queries.ListContinentsQuery;
 import com.zoo.zooapp.continent.domain.model.Continent;
 import com.zoo.zooapp.continent.infrastructure.adapter.in.rest.dto.ContinentResponse;
 import com.zoo.zooapp.continent.infrastructure.adapter.in.rest.dto.CreateContinentRequest;
