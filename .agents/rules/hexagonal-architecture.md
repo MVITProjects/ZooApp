@@ -16,11 +16,11 @@ Organize every feature/domain module using this exact structure (adapt file exte
 │   └── service/                    # Pure domain services (only when logic spans multiple entities)
 │
 ├── application/                    # Use-case orchestration layer
+│   ├── command/                    # Write/mutation input command records
 │   ├── port/
 │   │   ├── in/                     # Inbound Ports (Use Case interfaces)
-│   │   │   ├── commands/           # Write/mutation input command records
-│   │   │   └── queries/            # Read input query records
 │   │   └── out/                    # Outbound Ports (Repository, Event Publisher, External Client interfaces)
+│   ├── query/                      # Read input query records
 │   └── service/                    # Application Services implementing Inbound Ports
 │
 └── infrastructure/                 # Frameworks, delivery mechanisms, and external I/O
@@ -56,7 +56,7 @@ Organize every feature/domain module using this exact structure (adapt file exte
    - Always write explicit Mappers in `infrastructure` to translate between layers.
 
 3. **Explicit Ports & Granular Use Cases:**
-   - **Inbound Ports (`application/port/in`):** Define single-responsibility interfaces named after business actions (e.g., `CreateOrderUseCase`, `CancelOrderUseCase`) rather than monolithic CRUD services. Place their write/mutation input records in `application/port/in/commands` and read input records in `application/port/in/queries`.
+   - **Inbound Ports (`application/port/in`):** Define single-responsibility interfaces named after business actions (e.g., `CreateOrderUseCase`, `CancelOrderUseCase`) rather than monolithic CRUD services. Place their write/mutation input records in `application/command` and read input records in `application/query`.
    - **Outbound Ports (`application/port/out`):** Define what the application needs from the outside world (e.g., `OrderRepositoryPort`, `PaymentGatewayPort`) using domain types in method signatures—never ORM entities.
 
 4. **Rich Domain Over Anemic Models:**

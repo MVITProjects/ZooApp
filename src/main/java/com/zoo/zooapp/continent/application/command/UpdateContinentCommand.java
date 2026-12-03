@@ -1,4 +1,4 @@
-package com.zoo.zooapp.continent.application.port.in.commands;
+package com.zoo.zooapp.continent.application.command;
 
 import java.util.UUID;
 

@@ -1,10 +1,10 @@
 package com.zoo.zooapp.continent.application.service;
 
-import com.zoo.zooapp.continent.application.port.in.commands.CreateContinentCommand;
-import com.zoo.zooapp.continent.application.port.in.commands.UpdateContinentCommand;
-import com.zoo.zooapp.continent.application.port.in.queries.GetContinentByIdQuery;
-import com.zoo.zooapp.continent.application.port.in.queries.ListContinentsQuery;
+import com.zoo.zooapp.continent.application.command.CreateContinentCommand;
+import com.zoo.zooapp.continent.application.command.UpdateContinentCommand;
 import com.zoo.zooapp.continent.application.port.out.ContinentRepositoryPort;
+import com.zoo.zooapp.continent.application.query.GetContinentByIdQuery;
+import com.zoo.zooapp.continent.application.query.ListContinentsQuery;
 import com.zoo.zooapp.continent.domain.exception.ContinentAlreadyExistsException;
 import com.zoo.zooapp.continent.domain.exception.ContinentNotFoundException;
 import com.zoo.zooapp.continent.domain.exception.InvalidContinentNameException;

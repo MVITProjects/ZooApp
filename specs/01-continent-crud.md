@@ -46,7 +46,7 @@ public final class Continent {
 ```
 
 ```java
-// 2. Application commands and queries (Light CQRS) — com.zoo.zooapp.continent.application.port.in.commands & .queries
+// 2. Application commands and queries (Light CQRS) — com.zoo.zooapp.continent.application.command & .query
 public record CreateContinentCommand(String name) {}
 public record UpdateContinentCommand(UUID id, String name) {}
 public record GetContinentByIdQuery(UUID id) {}
@@ -100,14 +100,14 @@ Conventions:
 1. Add `org.springframework.boot:spring-boot-starter-validation` to `pom.xml` and run `./mvnw test-compile` to verify the dependency resolves cleanly.
 2. Create domain exceptions (`InvalidContinentNameException`, `ContinentNotFoundException`, `ContinentAlreadyExistsException`) under `com.zoo.zooapp.continent.domain.exception`.
 3. Create the pure `Continent` domain model under `com.zoo.zooapp.continent.domain.model` with `create`, `reconstitute`, and `rename` methods, plus unit tests in `ContinentTest`.
-4. Create the five inbound port interfaces (`CreateContinentUseCase`, `GetContinentByIdUseCase`, `ListContinentsUseCase`, `UpdateContinentUseCase`, `DeleteContinentUseCase`), their command records (`CreateContinentCommand`, `UpdateContinentCommand` under `com.zoo.zooapp.continent.application.port.in.commands`), and the outbound port (`ContinentRepositoryPort`) under `com.zoo.zooapp.continent.application.port`.
+4. Create the five inbound port interfaces (`CreateContinentUseCase`, `GetContinentByIdUseCase`, `ListContinentsUseCase`, `UpdateContinentUseCase`, `DeleteContinentUseCase`), their command records (`CreateContinentCommand`, `UpdateContinentCommand` under `com.zoo.zooapp.continent.application.command`), and the outbound port (`ContinentRepositoryPort`) under `com.zoo.zooapp.continent.application.port`.
 5. Implement `ContinentService` under `com.zoo.zooapp.continent.application.service` (implementing all five inbound ports, enforcing case-insensitive uniqueness and existence checks) and add unit tests in `ContinentServiceTest` mocking `ContinentRepositoryPort`.
 6. Create `ContinentJpaEntity`, `SpringDataContinentRepository` (with `existsByNameIgnoreCase` and `findByNameIgnoreCase`), and `ContinentPersistenceMapper` under `com.zoo.zooapp.continent.infrastructure.adapter.out.persistence`.
 7. Implement `ContinentPersistenceAdapter` (implementing `ContinentRepositoryPort`) and add `@DataJpaTest` slice tests in `ContinentPersistenceAdapterTest`.
 8. Create REST DTOs (`CreateContinentRequest`, `UpdateContinentRequest`, `ContinentResponse`) and `ContinentRestMapper` under `com.zoo.zooapp.continent.infrastructure.adapter.in.rest`.
 9. Implement `ContinentController` (`/api/v1/continents`) and `ContinentExceptionHandler` (feature-scoped `@RestControllerAdvice(assignableTypes = ContinentController.class)` returning RFC 7807 `ProblemDetail` for `400`, `404`, and `409`).
 10. Wire `ContinentService` and adapters via constructor injection in `com.zoo.zooapp.continent.infrastructure.config.ContinentConfig`, and add `@WebMvcTest(ContinentController.class)` slice tests in `ContinentControllerTest` covering all endpoints and error status codes.
-11. Introduce Light CQRS query records (`GetContinentByIdQuery`, `ListContinentsQuery`) under `com.zoo.zooapp.continent.application.port.in.queries`, update `GetContinentByIdUseCase`, `ListContinentsUseCase`, `ContinentService`, `ContinentRestMapper`, and `ContinentController` to dispatch read operations via query objects, and update `ContinentServiceTest` and `ContinentControllerTest`.
+11. Introduce Light CQRS query records (`GetContinentByIdQuery`, `ListContinentsQuery`) under `com.zoo.zooapp.continent.application.query`, update `GetContinentByIdUseCase`, `ListContinentsUseCase`, `ContinentService`, `ContinentRestMapper`, and `ContinentController` to dispatch read operations via query objects, and update `ContinentServiceTest` and `ContinentControllerTest`.
 
 ## Acceptance criteria
 
