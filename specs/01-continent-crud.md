@@ -1,6 +1,6 @@
 # SPEC 01 — Continent CRUD API
 
-> **Status:** Approved  
+> **Status:** Implemented  
 > **Depends on:** None
 > **Date:** 2026-12-03
 > **Objective:** Implement a hexagonal-architecture REST CRUD API for managing `Continent` resources under `/api/v1/continents` backed by the existing H2 JPA setup.
@@ -111,19 +111,19 @@ Conventions:
 
 ## Acceptance criteria
 
-- [ ] `POST /api/v1/continents` with `{"name": "South America"}` returns `201 Created`, a `Location` header pointing to `/api/v1/continents/{id}`, and a JSON body with `id` (UUID) and `name` (`"South America"`).
-- [ ] `POST /api/v1/continents` trims leading/trailing whitespace before validation and persistence (e.g., `"  Europe  "` is stored and returned as `"Europe"`).
-- [ ] `POST /api/v1/continents` with a blank name, missing name, or name longer than 20 characters returns `400 Bad Request` with an RFC 7807 `ProblemDetail` body.
-- [ ] `POST /api/v1/continents` with a name that already exists (case-insensitive, e.g., `"europe"` when `"Europe"` exists) returns `409 Conflict` with an RFC 7807 `ProblemDetail` body.
-- [ ] `GET /api/v1/continents` returns `200 OK` with a JSON array of all persisted continents (or `[]` when empty).
-- [ ] `GET /api/v1/continents/{id}` returns `200 OK` with the matching continent, or `404 Not Found` (`ProblemDetail`) when the ID does not exist.
-- [ ] `PUT /api/v1/continents/{id}` updates the continent's name and returns `200 OK` with the updated continent; updating a continent with its own name (same or different casing) succeeds without `409`.
-- [ ] `PUT /api/v1/continents/{id}` returns `404 Not Found` if the ID does not exist, `400 Bad Request` if the new name is invalid, and `409 Conflict` if another continent already uses that name (case-insensitively).
-- [ ] `DELETE /api/v1/continents/{id}` deletes the continent and returns `204 No Content`, or `404 Not Found` (`ProblemDetail`) if the ID does not exist.
-- [ ] `com.zoo.zooapp.continent.domain` and `com.zoo.zooapp.continent.application` contain zero imports from `org.springframework`, `jakarta.persistence`, `jakarta.validation`, or `com.fasterxml.jackson`.
-- [ ] `ContinentJpaEntity` maps to table `continent` with columns `id_continent` and `continent_name` (`length = 20`, `nullable = false`), matching `DiagramSQL/zoo_database.sql`.
-- [ ] `./mvnw test` passes cleanly, including `ContinentTest`, `ContinentServiceTest`, `ContinentPersistenceAdapterTest`, `ContinentControllerTest`, and all existing tests.
-- [ ] Read inbound ports follow the Light CQRS pattern using immutable query records (`GetContinentByIdUseCase.getById(GetContinentByIdQuery)` and `ListContinentsUseCase.listAll(ListContinentsQuery)`), mapped from HTTP requests via `ContinentRestMapper`.
+- [x] `POST /api/v1/continents` with `{"name": "South America"}` returns `201 Created`, a `Location` header pointing to `/api/v1/continents/{id}`, and a JSON body with `id` (UUID) and `name` (`"South America"`).
+- [x] `POST /api/v1/continents` trims leading/trailing whitespace before validation and persistence (e.g., `"  Europe  "` is stored and returned as `"Europe"`).
+- [x] `POST /api/v1/continents` with a blank name, missing name, or name longer than 20 characters returns `400 Bad Request` with an RFC 7807 `ProblemDetail` body.
+- [x] `POST /api/v1/continents` with a name that already exists (case-insensitive, e.g., `"europe"` when `"Europe"` exists) returns `409 Conflict` with an RFC 7807 `ProblemDetail` body.
+- [x] `GET /api/v1/continents` returns `200 OK` with a JSON array of all persisted continents (or `[]` when empty).
+- [x] `GET /api/v1/continents/{id}` returns `200 OK` with the matching continent, or `404 Not Found` (`ProblemDetail`) when the ID does not exist.
+- [x] `PUT /api/v1/continents/{id}` updates the continent's name and returns `200 OK` with the updated continent; updating a continent with its own name (same or different casing) succeeds without `409`.
+- [x] `PUT /api/v1/continents/{id}` returns `404 Not Found` if the ID does not exist, `400 Bad Request` if the new name is invalid, and `409 Conflict` if another continent already uses that name (case-insensitively).
+- [x] `DELETE /api/v1/continents/{id}` deletes the continent and returns `204 No Content`, or `404 Not Found` (`ProblemDetail`) if the ID does not exist.
+- [x] `com.zoo.zooapp.continent.domain` and `com.zoo.zooapp.continent.application` contain zero imports from `org.springframework`, `jakarta.persistence`, `jakarta.validation`, or `com.fasterxml.jackson`.
+- [x] `ContinentJpaEntity` maps to table `continent` with columns `id_continent` and `continent_name` (`length = 20`, `nullable = false`), matching `DiagramSQL/zoo_database.sql`.
+- [x] `./mvnw test` passes cleanly, including `ContinentTest`, `ContinentServiceTest`, `ContinentPersistenceAdapterTest`, `ContinentControllerTest`, and all existing tests.
+- [x] Read inbound ports follow the Light CQRS pattern using immutable query records (`GetContinentByIdUseCase.getById(GetContinentByIdQuery)` and `ListContinentsUseCase.listAll(ListContinentsQuery)`), mapped from HTTP requests via `ContinentRestMapper`.
 
 ## Decisions
 
