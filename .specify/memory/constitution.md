@@ -1,18 +1,3 @@
-<!--
-Sync Impact Report (temporary; remove before commit)
-- Version change: 2.0.0 → 2.1.0
-- Modified principles: none renamed; Architecture Blueprint & Constraints and Development
-  Workflow & Quality Gates gain validation entries
-- Added sections: Principle VIII. Boundary Input Validation (REST)
-- Removed sections: none
-- Bump rationale: MINOR. New principle; existing rules (including framework-free domain and
-  application) are unchanged and reinforced.
-- Follow-up TODOs: none in this file. Deferred: existing `ContinentRequest`/`ContinentController`
-  have no Bean Validation annotations or `@Valid`, and `ContinentExceptionHandler` does not
-  handle `MethodArgumentNotValidException`; the project may also need the Boot 4 validation
-  starter. The earlier 2.0.0 deferred item (continent code still using `ContinentConfig`,
-  `CountryRefEntity`) has since been implemented.
--->
 # NewZooApp Constitution
 
 ## Core Principles
@@ -117,7 +102,8 @@ that table.
 - Delete and referential-integrity checks against child tables owned by another feature MUST
   rely on the database foreign key: the persistence adapter MUST catch
   `DataIntegrityViolationException` and translate it into the feature's domain conflict
-  exception.
+  exception. Violations of other constraints (e.g. unique) MUST be translated into their own
+  matching domain exception, not reported as an FK conflict.
 - If the other feature already exists and a business query is genuinely needed, the feature MUST
   depend on that feature's explicit port, never on its JPA entity or repository.
 
@@ -156,8 +142,8 @@ framework annotations and remains the single source of business rules.
   `diagram.md`) is authoritative; all three files MUST be kept in sync on any change.
 - Beans MUST be auto-wired through `@Service` (`application/service`) and `@Component` /
   `@Repository` (infrastructure) with constructor injection; no per-feature `*Config` classes.
-- Detailed rules live in `AGENTS.md` and `.agents/rules/hexagonal-architecture.md`;
-  `CLAUDE.md` summarizes them.
+- This constitution is the authoritative rule set. `AGENTS.md` and `CLAUDE.md` summarize it and
+  MUST be kept consistent with it on every amendment.
 
 ## Development Workflow & Quality Gates
 
@@ -170,7 +156,8 @@ framework annotations and remains the single source of business rules.
   uses only `@Service` / `@Transactional` from Spring and no JPA or Jackson types.
 - Every change MUST include a check that no `jakarta.validation` import exists in `domain`,
   `application/command`, `application/query`, `application/port` or `application/service`, and
-  that every Request DTO field is constrained and every `@RequestBody` is `@Valid`.
+  that every Request DTO field is constrained, every `@RequestBody` is `@Valid`, and every
+  controller validating path/query parameters is `@Validated`.
 - Every change MUST include a check that no `*Config` wiring class and no `*RefEntity` /
   `*RefJpaRepository` exists, and that each table has at most one `@Entity`.
 
@@ -181,6 +168,6 @@ file, review approval, and a migration plan for any code that no longer complies
 follows semantic versioning: MAJOR for incompatible principle removals or redefinitions,
 MINOR for new principles or materially expanded guidance, PATCH for clarifications. All
 PRs and reviews MUST verify compliance, and any deviation MUST be justified in writing in
-the PR. Runtime guidance: `AGENTS.md` and `CLAUDE.md`.
+the PR. Runtime guidance: `AGENTS.md` and `CLAUDE.md` (derived from this file).
 
-**Version**: 2.1.0 | **Ratified**: 2026-12-05 | **Last Amended**: 2026-12-05
+**Version**: 2.1.1 | **Ratified**: 2026-12-05 | **Last Amended**: 2026-12-05

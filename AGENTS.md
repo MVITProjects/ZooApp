@@ -7,7 +7,7 @@ Instructions and project context for AI coding agents working in **NewZooApp** (
 ## 1. Project Overview
 
 - **What it is:** A Java 21 / Spring Boot 4.2.0 REST API backend for a zoo management system (zoos, animals, taxonomy, and geographic hierarchy).
-- **Current state:** Initial scaffold. Contains `ZooappApplication`, a smoke-test `HelloController` (`GET /hello`), basic tests, an in-memory H2 configuration in `src/main/resources/application.yml`, and complete PostgreSQL schema + container/K8s definitions ready to be wired in.
+- **Current state:** Early development. Contains `ZooappApplication`, a smoke-test `HelloController` (`GET /hello`), the first feature (`continent` CRUD), tests, an in-memory H2 configuration in `src/main/resources/application.yml`, and complete PostgreSQL schema + container/K8s definitions ready to be wired in.
 - **Root package:** `com.zoo.zooapp`
 
 ---
@@ -64,8 +64,15 @@ The authoritative schema lives in `DiagramSQL/`:
 
 This project strictly follows **Hexagonal Architecture (Ports & Adapters)** organized by feature/bounded context.
 
-- **Authoritative rules:** Always read and follow [`.agents/rules/hexagonal-architecture.md`](.agents/rules/hexagonal-architecture.md) for the exact package blueprint (`domain`, `application`, `infrastructure`), dependency invariants, three-model separation (REST DTOs ↔ Domain Models ↔ JPA Entities), and inside-out execution workflow.
-- **Zero framework leakage:** Keep `domain` (and `application` ports/services) free of Spring, JPA, and Jackson annotations. Wire application services and adapters in `infrastructure/config` using constructor injection.
+- **Authoritative rules:** The project constitution, [`.specify/memory/constitution.md`](.specify/memory/constitution.md), is the source of truth. Read it before implementing features; this section only summarizes it.
+- **Layout:** `com.zoo.zooapp.<feature>/` with `domain/{model,exception,service}`, `application/{command,query,port/in,port/out,service}` and `infrastructure/{adapter/in/rest/{dto,mapper,controller},adapter/out/persistence/{entity,mapper,adapter}}`. Build inside-out: domain → commands/queries + ports → service → adapters → boundary verification.
+- **Inward dependencies:** `infrastructure → application → domain`. `domain`, `application/command`, `application/query` and `application/port` are 100% framework-free. `application/service` may use only `@Service` / `@Transactional`.
+- **One service per feature:** a single `@Service` class in `application/service` implements all of the feature's inbound use cases. Inbound ports are granular (`CreateXUseCase`) and take command/query records; outbound ports (`XRepositoryPort`) use domain types only.
+- **Light CQRS:** commands (`application/command`) mutate state; queries (`application/query`) are read-only. Both are framework-free immutable `record`s.
+- **Auto-wiring, no config classes:** use `@Service`, `@Repository` and `@Component` with constructor injection. Do **not** create per-feature `*Config` classes.
+- **Three models:** REST DTO ↔ domain model ↔ JPA entity, with explicit mappers in `infrastructure`. Never expose entities or domain models from controllers.
+- **One entity per table:** no `*RefEntity` / `*RefJpaRepository` shadow mappings of another feature's table. Rely on the database foreign key and translate `DataIntegrityViolationException` into the feature's domain conflict exception in the persistence adapter.
+- **Boundary validation:** every Request DTO field carries `jakarta.validation` constraints matching `DiagramSQL/zoo_database.sql`; every `@RequestBody` is `@Valid` (`@Validated` for path/query params); the exception handler returns `400` `ProblemDetail` with field-level errors for `MethodArgumentNotValidException` / `ConstraintViolationException`. `jakarta.validation` must never appear in `domain` or `application`; the domain still enforces business invariants itself.
 - **DTOs:** Prefer immutable Java `record`s for REST request/response DTOs and use-case commands/queries.
 - **Note on existing scaffold:** `HelloController` under `com.zoo.zooapp.controller` is only the initial smoke test; all real domain features must follow the feature-based hexagonal layout under `com.zoo.zooapp.<feature>/`.
 
@@ -83,5 +90,7 @@ This project strictly follows **Hexagonal Architecture (Ports & Adapters)** orga
 
 - Write pure, fast JUnit 5 unit tests (no Spring context) for `domain` models/services and `application` services (mocking outbound ports).
 - Add slice tests (`@WebMvcTest` for REST adapters in `infrastructure/adapter/in/rest`, `@DataJpaTest` for persistence adapters in `infrastructure/adapter/out/persistence`).
+- Cover validation with `@WebMvcTest` (invalid body → `400` with field errors).
 - Mirror the `src/main/java` package structure under `src/test/java`.
 - Ensure `./mvnw test` passes cleanly before finishing any task.
+- Before finishing, check: no Spring/JPA/Jackson imports in `domain`, `application/command`, `application/query`, `application/port`; `application/service` uses only `@Service`/`@Transactional`; no `jakarta.validation` outside `infrastructure`; no `*Config` wiring class; no `*RefEntity`; at most one `@Entity` per table.

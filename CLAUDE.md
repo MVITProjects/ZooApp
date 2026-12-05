@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-`AGENTS.md` and `.agents/rules/hexagonal-architecture.md` hold the detailed project rules; read them before implementing features. Key points are summarized here.
+The project constitution (`.specify/memory/constitution.md`) is the authoritative rule set; `AGENTS.md` holds additional project context. Read them before implementing features. Key points are summarized here.
 
 ## Commands
 
@@ -30,14 +30,18 @@ Hexagonal (Ports & Adapters), package-by-feature under `com.zoo.zooapp.<feature>
 
 ```
 domain/{model,exception,service}
-application/{port/in,port/out,service}
-infrastructure/{adapter/in/rest/{dto,mapper,controller}, adapter/out/persistence/{entity,mapper,adapter}, config}
+application/{command,query,port/in,port/out,service}
+infrastructure/{adapter/in/rest/{dto,mapper,controller}, adapter/out/persistence/{entity,mapper,adapter}}
 ```
 
-- Dependencies point inward only: `infrastructure → application → domain`. `domain` and `application` must have no Spring/JPA/Jackson imports.
+- Dependencies point inward only: `infrastructure → application → domain`. `domain`, `application/command`, `application/query` and `application/port` have no Spring/JPA/Jackson imports; `application/service` may use only `@Service` / `@Transactional`.
 - Three separate models (REST DTO ↔ domain model ↔ JPA entity) with explicit mappers in `infrastructure`; never expose entities or domain models from controllers.
-- Inbound ports are granular use cases (`CreateXUseCase`); outbound ports (`XRepositoryPort`) use domain types only. Wire beans in `infrastructure/config` with constructor injection.
-- Build inside-out: domain → ports → application service → adapters → config.
+- Light CQRS: commands in `application/command`, queries in `application/query`, both framework-free immutable `record`s taking part in every inbound port.
+- Inbound ports are granular use cases (`CreateXUseCase`); ONE `@Service` class per feature implements them all. Outbound ports (`XRepositoryPort`) use domain types only.
+- Beans are auto-wired (`@Service`, `@Repository`, `@Component`, constructor injection). No per-feature `*Config` classes.
+- One `@Entity` per table; no `*RefEntity`/`*RefJpaRepository`. Blocked deletes rely on the DB foreign key: the persistence adapter translates `DataIntegrityViolationException` into a domain conflict exception.
+- Boundary validation: Request DTO fields carry `jakarta.validation` constraints matching the SQL columns, `@RequestBody` is `@Valid`, and the exception handler returns `400` `ProblemDetail` with field errors. No `jakarta.validation` in `domain` or `application`.
+- Build inside-out: domain → commands/queries + ports → service → adapters → boundary verification.
 - Prefer `record`s for DTOs/commands/queries. Tests mirror the main package layout: plain JUnit for domain/application, `@WebMvcTest` for REST adapters, `@DataJpaTest` for persistence adapters.
 - `controller/HelloController` is only a smoke test, not a pattern to follow.
 

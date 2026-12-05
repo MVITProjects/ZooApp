@@ -14,7 +14,7 @@ A Spring Boot REST API backend for managing zoos, animals, biological taxonomy (
 - **Databases:**
   - **H2** (in-memory, currently active for local development & tests)
   - **PostgreSQL 18** (`postgres:18.4-alpine3.22`, target production database)
-- **Architecture:** Hexagonal Architecture (Ports & Adapters), package-by-feature (see [`.agents/rules/hexagonal-architecture.md`](.agents/rules/hexagonal-architecture.md))
+- **Architecture:** Hexagonal Architecture (Ports & Adapters), package-by-feature (see the [project constitution](.specify/memory/constitution.md))
 - **Utilities:** Lombok, Spring Boot DevTools, H2 Console
 - **Infrastructure:** Docker Compose, Kubernetes
 
@@ -24,9 +24,9 @@ A Spring Boot REST API backend for managing zoos, animals, biological taxonomy (
 
 ```text
 NewZooApp/
-├── .agents/
-│   └── rules/
-│       └── hexagonal-architecture.md  # Hexagonal Architecture (Ports & Adapters) rules
+├── .specify/
+│   └── memory/
+│       └── constitution.md    # Authoritative architecture rules (Ports & Adapters, CQRS, validation)
 ├── DiagramSQL/
 │   ├── diagram.md             # Mermaid ER diagram, FK table, and legacy Spanish → English mapping
 │   ├── zoo_database.dbml      # DBML schema definition (for dbdiagram.io)
@@ -37,6 +37,7 @@ NewZooApp/
 │   ├── main/
 │   │   ├── java/com/zoo/zooapp/
 │   │   │   ├── ZooappApplication.java
+│   │   │   ├── continent/     # First feature (domain / application / infrastructure)
 │   │   │   └── controller/HelloController.java
 │   │   └── resources/application.yml
 │   └── test/
@@ -46,7 +47,7 @@ NewZooApp/
 ├── compose.yaml               # Local PostgreSQL container setup
 ├── .env.example               # Environment variable template for Docker Compose
 ├── pom.xml                    # Maven configuration
-├── AGENTS.md                  # Guidelines for AI coding agents
+├── AGENTS.md / CLAUDE.md      # Guidelines for AI coding agents
 └── README.md
 ```
 
