@@ -38,7 +38,7 @@ NewZooApp/
 │   │   ├── java/com/zoo/zooapp/
 │   │   │   ├── ZooappApplication.java
 │   │   │   └── controller/HelloController.java
-│   │   └── resources/application.properties
+│   │   └── resources/application.yml
 │   └── test/
 │       └── java/com/zoo/zooapp/
 │           ├── ZooappApplicationTests.java
@@ -137,7 +137,7 @@ kubectl apply -f k8s/full-postgres.yaml
 
 ## Configuration
 
-Application settings live in [`src/main/resources/application.properties`](src/main/resources/application.properties):
+Application settings live in [`src/main/resources/application.yml`](src/main/resources/application.yml):
 
 | Property | Current Value | Notes |
 |---|---|---|

@@ -7,7 +7,7 @@ Instructions and project context for AI coding agents working in **NewZooApp** (
 ## 1. Project Overview
 
 - **What it is:** A Java 21 / Spring Boot 4.2.0 REST API backend for a zoo management system (zoos, animals, taxonomy, and geographic hierarchy).
-- **Current state:** Initial scaffold. Contains `ZooappApplication`, a smoke-test `HelloController` (`GET /hello`), basic tests, an in-memory H2 configuration in `src/main/resources/application.properties`, and complete PostgreSQL schema + container/K8s definitions ready to be wired in.
+- **Current state:** Initial scaffold. Contains `ZooappApplication`, a smoke-test `HelloController` (`GET /hello`), basic tests, an in-memory H2 configuration in `src/main/resources/application.yml`, and complete PostgreSQL schema + container/K8s definitions ready to be wired in.
 - **Root package:** `com.zoo.zooapp`
 
 ---
@@ -56,7 +56,7 @@ The authoritative schema lives in `DiagramSQL/`:
   - `conservation_status.status_code` (`VARCHAR(5)`) and `conservation_status.status_name` (`VARCHAR(20)`) both have `UNIQUE` constraints.
   - Respect column length constraints from `zoo_database.sql` (e.g., `VARCHAR(20)`, `VARCHAR(30)`, `VARCHAR(15)`, `VARCHAR(5)`) when adding `@Column(length = ...)` and validation annotations.
 - **Keep schema artifacts in sync:** If you modify the database schema, update `zoo_database.sql`, `zoo_database.dbml`, and `diagram.md` together (and any migration scripts once Flyway/Liquibase is introduced).
-- **H2 vs. PostgreSQL:** `application.properties` currently uses H2 (`jdbc:h2:mem:zoodb`) temporarily. Keep tests self-contained (e.g., via H2 or Spring profiles) unless explicitly asked to wire PostgreSQL/Testcontainers.
+- **H2 vs. PostgreSQL:** `application.yml` currently uses H2 (`jdbc:h2:mem:zoodb`) temporarily. Keep tests self-contained (e.g., via H2 or Spring profiles) unless explicitly asked to wire PostgreSQL/Testcontainers.
 
 ---
 
