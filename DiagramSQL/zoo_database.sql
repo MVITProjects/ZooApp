@@ -16,7 +16,8 @@
 
 CREATE TABLE IF NOT EXISTS continent (
   id_continent   UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
-  continent_name VARCHAR(20) NOT NULL
+  continent_name VARCHAR(20) NOT NULL,
+  CONSTRAINT uq_continent_name UNIQUE (continent_name)
 );
 
 CREATE TABLE IF NOT EXISTS family (

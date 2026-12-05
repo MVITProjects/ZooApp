@@ -1,0 +1,9 @@
+package com.zoo.zooapp.continent.application.port.in;
+
+import com.zoo.zooapp.continent.application.query.ListContinentsQuery;
+import com.zoo.zooapp.continent.domain.model.Continent;
+import java.util.List;
+
+public interface ListContinentsUseCase {
+    List<Continent> list(ListContinentsQuery query);
+}
