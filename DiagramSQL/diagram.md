@@ -16,7 +16,7 @@ erDiagram
 
     continent {
         uuid id_continent PK "DEFAULT gen_random_uuid()"
-        varchar(20) continent_name "NOT NULL"
+        varchar(20) continent_name UK "NOT NULL"
     }
     country {
         uuid id_country PK "DEFAULT gen_random_uuid()"

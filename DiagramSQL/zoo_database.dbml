@@ -9,7 +9,7 @@ Project zoo {
 
 Table continent {
   id_continent uuid [pk, default: `gen_random_uuid()`]
-  continent_name varchar(20) [not null]
+  continent_name varchar(20) [unique, not null]
 }
 
 Table family {
