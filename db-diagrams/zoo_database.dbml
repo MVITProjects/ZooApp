@@ -1,0 +1,143 @@
+Project zoo {
+  database_type: 'PostgreSQL'
+  Note: 'ZooApp database schema generated from DiagramSQL/diagram.md'
+}
+
+// -------------------------------------------------------------
+// Lookup / parent tables
+// -------------------------------------------------------------
+
+Table continents {
+  id_continent uuid [pk, default: `gen_random_uuid()`]
+  continent_name varchar(20) [not null]
+  createdAt timestamptz [not null, default: `now()`]
+  updatedAt timestamptz [not null, default: `now()`]
+  deletedAt timestamptz [null]
+}
+
+Table families {
+  id_family uuid [pk, default: `gen_random_uuid()`]
+  family_name varchar(20) [null]
+  createdAt timestamptz [not null, default: `now()`]
+  updatedAt timestamptz [not null, default: `now()`]
+  deletedAt timestamptz [null]
+}
+
+Table conservation_statuses {
+  id_conservation_status uuid [pk, default: `gen_random_uuid()`]
+  status_code varchar(5) [unique, not null]
+  status_name varchar(20) [unique, not null]
+  createdAt timestamptz [not null, default: `now()`]
+  updatedAt timestamptz [not null, default: `now()`]
+  deletedAt timestamptz [null]
+}
+
+Table sexes {
+  id_sex uuid [pk, default: `gen_random_uuid()`]
+  sex_type varchar(15) [not null]
+  createdAt timestamptz [not null, default: `now()`]
+  updatedAt timestamptz [not null, default: `now()`]
+  deletedAt timestamptz [null]
+}
+
+// -------------------------------------------------------------
+// Location hierarchy: continents -> countries -> cities -> zoos
+// -------------------------------------------------------------
+
+Table countries {
+  id_country uuid [pk, default: `gen_random_uuid()`]
+  country_name varchar(20) [null]
+  fk_continent uuid [not null]
+  createdAt timestamptz [not null, default: `now()`]
+  updatedAt timestamptz [not null, default: `now()`]
+  deletedAt timestamptz [null]
+
+  Indexes {
+    fk_continent [name: 'idx_countries_fk_continent']
+  }
+}
+
+Table cities {
+  id_city uuid [pk, default: `gen_random_uuid()`]
+  city_name varchar(30) [not null]
+  fk_country uuid [not null]
+  createdAt timestamptz [not null, default: `now()`]
+  updatedAt timestamptz [not null, default: `now()`]
+  deletedAt timestamptz [null]
+
+  Indexes {
+    fk_country [name: 'idx_cities_fk_country']
+  }
+}
+
+Table zoos {
+  id_zoo uuid [pk, default: `gen_random_uuid()`]
+  zoo_name varchar(20) [not null]
+  budget integer [not null]
+  size integer [not null]
+  fk_city uuid [not null]
+  createdAt timestamptz [not null, default: `now()`]
+  updatedAt timestamptz [not null, default: `now()`]
+  deletedAt timestamptz [null]
+
+  Indexes {
+    fk_city [name: 'idx_zoos_fk_city']
+  }
+}
+
+// -------------------------------------------------------------
+// Taxonomy: families + conservation_statuses -> species
+// -------------------------------------------------------------
+
+Table species {
+  id_species uuid [pk, default: `gen_random_uuid()`]
+  common_name varchar(30) [null]
+  scientific_name varchar(30) [null]
+  fk_family uuid [not null]
+  fk_conservation_status uuid [not null]
+  createdAt timestamptz [not null, default: `now()`]
+  updatedAt timestamptz [not null, default: `now()`]
+  deletedAt timestamptz [null]
+
+  Indexes {
+    fk_family [name: 'idx_species_fk_family']
+    fk_conservation_status [name: 'idx_species_fk_conservation_status']
+  }
+}
+
+// -------------------------------------------------------------
+// animals (depends on sexes, species, zoos, countries)
+// -------------------------------------------------------------
+
+Table animals {
+  id_animal uuid [pk, default: `gen_random_uuid()`]
+  animal_name varchar(20) [null]
+  fk_sex uuid [not null]
+  fk_species uuid [not null]
+  fk_zoo uuid [null, note: 'Nullable: zero or one zoo']
+  fk_origin uuid [not null, note: 'References country of origin']
+  createdAt timestamptz [not null, default: `now()`]
+  updatedAt timestamptz [not null, default: `now()`]
+  deletedAt timestamptz [null]
+
+  Indexes {
+    fk_sex [name: 'idx_animals_fk_sex']
+    fk_species [name: 'idx_animals_fk_species']
+    fk_zoo [name: 'idx_animals_fk_zoo']
+    fk_origin [name: 'idx_animals_fk_origin']
+  }
+}
+
+// -------------------------------------------------------------
+// Relationships
+// -------------------------------------------------------------
+
+Ref fk_countries_continents: countries.fk_continent > continents.id_continent
+Ref fk_cities_countries: cities.fk_country > countries.id_country
+Ref fk_zoos_cities: zoos.fk_city > cities.id_city
+Ref fk_animals_zoos: animals.fk_zoo > zoos.id_zoo
+Ref fk_animals_origin: animals.fk_origin > countries.id_country
+Ref fk_animals_sexes: animals.fk_sex > sexes.id_sex
+Ref fk_animals_species: animals.fk_species > species.id_species
+Ref fk_species_families: species.fk_family > families.id_family
+Ref fk_species_conservation_statuses: species.fk_conservation_status > conservation_statuses.id_conservation_status
