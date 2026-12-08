@@ -10,34 +10,34 @@ Project zoo {
 Table continents {
   id_continent uuid [pk, default: `gen_random_uuid()`]
   continent_name varchar(20) [not null]
-  createdAt timestamptz [not null, default: `now()`]
-  updatedAt timestamptz [not null, default: `now()`]
-  deletedAt timestamptz [null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  deleted_at timestamptz [null]
 }
 
 Table families {
   id_family uuid [pk, default: `gen_random_uuid()`]
   family_name varchar(20) [null]
-  createdAt timestamptz [not null, default: `now()`]
-  updatedAt timestamptz [not null, default: `now()`]
-  deletedAt timestamptz [null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  deleted_at timestamptz [null]
 }
 
 Table conservation_statuses {
   id_conservation_status uuid [pk, default: `gen_random_uuid()`]
   status_code varchar(5) [unique, not null]
   status_name varchar(20) [unique, not null]
-  createdAt timestamptz [not null, default: `now()`]
-  updatedAt timestamptz [not null, default: `now()`]
-  deletedAt timestamptz [null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  deleted_at timestamptz [null]
 }
 
 Table sexes {
   id_sex uuid [pk, default: `gen_random_uuid()`]
   sex_type varchar(15) [not null]
-  createdAt timestamptz [not null, default: `now()`]
-  updatedAt timestamptz [not null, default: `now()`]
-  deletedAt timestamptz [null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  deleted_at timestamptz [null]
 }
 
 // -------------------------------------------------------------
@@ -48,9 +48,9 @@ Table countries {
   id_country uuid [pk, default: `gen_random_uuid()`]
   country_name varchar(20) [null]
   fk_continent uuid [not null]
-  createdAt timestamptz [not null, default: `now()`]
-  updatedAt timestamptz [not null, default: `now()`]
-  deletedAt timestamptz [null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  deleted_at timestamptz [null]
 
   Indexes {
     fk_continent [name: 'idx_countries_fk_continent']
@@ -61,9 +61,9 @@ Table cities {
   id_city uuid [pk, default: `gen_random_uuid()`]
   city_name varchar(30) [not null]
   fk_country uuid [not null]
-  createdAt timestamptz [not null, default: `now()`]
-  updatedAt timestamptz [not null, default: `now()`]
-  deletedAt timestamptz [null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  deleted_at timestamptz [null]
 
   Indexes {
     fk_country [name: 'idx_cities_fk_country']
@@ -76,9 +76,9 @@ Table zoos {
   budget integer [not null]
   size integer [not null]
   fk_city uuid [not null]
-  createdAt timestamptz [not null, default: `now()`]
-  updatedAt timestamptz [not null, default: `now()`]
-  deletedAt timestamptz [null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  deleted_at timestamptz [null]
 
   Indexes {
     fk_city [name: 'idx_zoos_fk_city']
@@ -95,9 +95,9 @@ Table species {
   scientific_name varchar(30) [null]
   fk_family uuid [not null]
   fk_conservation_status uuid [not null]
-  createdAt timestamptz [not null, default: `now()`]
-  updatedAt timestamptz [not null, default: `now()`]
-  deletedAt timestamptz [null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  deleted_at timestamptz [null]
 
   Indexes {
     fk_family [name: 'idx_species_fk_family']
@@ -116,9 +116,9 @@ Table animals {
   fk_species uuid [not null]
   fk_zoo uuid [null, note: 'Nullable: zero or one zoo']
   fk_origin uuid [not null, note: 'References country of origin']
-  createdAt timestamptz [not null, default: `now()`]
-  updatedAt timestamptz [not null, default: `now()`]
-  deletedAt timestamptz [null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  deleted_at timestamptz [null]
 
   Indexes {
     fk_sex [name: 'idx_animals_fk_sex']
