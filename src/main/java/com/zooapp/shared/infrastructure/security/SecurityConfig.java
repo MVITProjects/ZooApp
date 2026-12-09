@@ -26,7 +26,7 @@ public class SecurityConfig {
                 .addFilterBefore(new ApiKeyFilter(props.apiKeyHeader(), props.apiKey()), AnonymousAuthenticationFilter.class)
                 .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/public").permitAll()
+                        .requestMatchers("/public", "/h2-console/**").permitAll()
                         .anyRequest().authenticated());
         return http.build();
     }
