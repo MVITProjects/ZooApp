@@ -1,7 +1,9 @@
 <!--
 Sync Impact Report
-Version change: 1.0.0 -> 1.1.0
-Modified principles: none; Added: XI (Primary & Foreign Key Naming). Previously: I-X (Inward Dependency, Three-Model Separation,
+Version change: 1.1.0 -> 1.2.0
+Modified principles: IV (value objects live in domain/valueobject), V (layout adds domain/valueobject);
+  Added: XII (Value Objects for Domain Concepts).
+  Earlier: XI (Primary & Foreign Key Naming). Previously: I-X (Inward Dependency, Three-Model Separation,
   Explicit Ports, Rich Domain, Package-by-Feature, Light CQRS, Single Entity per Table, Boundary
   Validation, REST Versioning, Audit Timestamps)
 Added sections: Architecture Blueprint & Constraints; Development Workflow & Quality Gates; Governance
@@ -66,7 +68,7 @@ feature avoids a proliferation of near-identical classes sharing the same outbou
 
 ### IV. Rich Domain Model
 Business invariants, state transitions and validation rules MUST live in `domain/model`
-entities and value objects, not in controllers, mappers or repositories. Business rule
+entities and `domain/valueobject` value objects (Principle XII), not in controllers, mappers or repositories. Business rule
 violations MUST be expressed as exceptions in `domain/exception`. Domain services are allowed
 only when logic spans multiple entities.
 
@@ -76,7 +78,7 @@ Rationale: avoids anemic models and scattered rules.
 Every feature MUST live under `com.zooapp.<feature>/` using this layout:
 
 ```text
-domain/{model,exception,service}
+domain/{model,valueobject,exception,service}
 application/{command,query,port/in,port/out,service}
 infrastructure/{adapter/in/rest/{dto,mapper,controller},
                 adapter/out/persistence/{entity,mapper,adapter}}
@@ -198,6 +200,28 @@ every schema artifact, JPA mapping and migration derived from it.
 Rationale: a uniform, predictable key convention makes schemas, queries and mappings readable
 and removes per-table naming exceptions.
 
+### XII. Value Objects for Domain Concepts
+Domain concepts that carry validation or normalization rules (names, codes, emails, quantities,
+etc.) MUST be modelled as value objects, not as raw `String`/primitive fields with helper methods.
+- Value objects MUST live in `domain/valueobject`, be immutable Java `record`s, and be
+  framework-free (no Spring, JPA, Jackson, Lombok or `jakarta.validation`).
+- A value object MUST enforce all of its rules (trimming, null/blank checks, length and format
+  limits) in its compact constructor and throw the feature's domain exception on violation. It
+  MUST expose a static `of(...)` factory and compare by value.
+- Entities in `domain/model` MUST hold such fields as the value object type and MUST accept the
+  value object (never a raw `String`/primitive) in their `create`, `restore` and mutator methods
+  (e.g. `Continent.create(ContinentName)`, `rename(ContinentName)`). Entities MUST NOT contain
+  static `normalize`/`validate` helpers for these rules, and MUST reject `null` value objects.
+- Raw values are converted to value objects at the boundary of the domain: application services
+  build them from commands (`ContinentName.of(command.name())`) and persistence mappers build
+  them when restoring from entities. Commands, queries, REST DTOs and JPA entities keep plain
+  types. Outbound port and other domain-facing signatures SHOULD use the value object too.
+- Each value object MUST have its own unit test in the mirrored `domain/valueobject` test
+  package covering its rules; entity tests MUST NOT duplicate those rules.
+
+Rationale: validation is defined once, invalid values cannot exist in the domain, and method
+signatures are self-describing and type-safe.
+
 ## Architecture Blueprint & Constraints
 
 - Stack: Spring Boot 4.2.0, Java 21, Hibernate 7. Boot 4 modular coordinates MUST be used
@@ -217,6 +241,8 @@ and removes per-table naming exceptions.
 - JPA entities MUST populate `createdAt` and `updatedAt` via `@PrePersist` and `@PreUpdate`
   lifecycle callbacks (Principle X).
 - Primary keys MUST be named `id` and foreign keys `<table_singular>_id` (Principle XI).
+- Validated domain concepts MUST be value objects in `domain/valueobject` and entities MUST take
+  them, not raw `String`/primitives, in `create`/`restore`/mutators (Principle XII).
 - This constitution is the authoritative rule set. `AGENTS.md` and `CLAUDE.md` summarize it and
   MUST be kept consistent with it on every amendment.
 
@@ -249,6 +275,11 @@ and removes per-table naming exceptions.
   foreign key column is named `<table_singular>_id` (e.g. `continent_id`) in the DBML schema and
   in JPA column/join-column mappings.
 
+- Every change MUST include a check that validated domain fields use a `domain/valueobject`
+  record (framework-free, rules enforced in its constructor), that entity `create`/`restore`/
+  mutator signatures take value objects rather than raw `String`/primitives, and that no static
+  `normalize`/`validate` helpers remain in entities.
+
 ## Governance
 
 This constitution supersedes other practices. Amendments require a documented change to this
@@ -258,4 +289,4 @@ MINOR for new principles or materially expanded guidance, PATCH for clarificatio
 PRs and reviews MUST verify compliance, and any deviation MUST be justified in writing in
 the PR. Runtime guidance: `AGENTS.md` and `CLAUDE.md` (derived from this file).
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-08
+**Version**: 1.2.0 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-11
