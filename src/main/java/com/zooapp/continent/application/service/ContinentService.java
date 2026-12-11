@@ -14,6 +14,7 @@ import com.zooapp.continent.application.query.ListContinentsQuery;
 import com.zooapp.continent.domain.exception.ContinentNotFoundException;
 import com.zooapp.continent.domain.exception.DuplicateContinentNameException;
 import com.zooapp.continent.domain.model.Continent;
+import com.zooapp.continent.domain.valueobject.ContinentName;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +31,7 @@ public class ContinentService implements CreateContinentUseCase, GetContinentUse
     @Override
     @Transactional
     public Continent execute(CreateContinentCommand command) {
-        Continent continent = Continent.create(command.name());
+        Continent continent = Continent.create(ContinentName.of(command.name()));
         ensureNameFree(continent.getName(), null);
         return repository.save(continent);
     }
@@ -51,7 +52,7 @@ public class ContinentService implements CreateContinentUseCase, GetContinentUse
     @Transactional
     public Continent execute(UpdateContinentCommand command) {
         Continent continent = find(command.id());
-        continent.rename(command.name());
+        continent.rename(ContinentName.of(command.name()));
         ensureNameFree(continent.getName(), continent.getId());
         return repository.save(continent);
     }

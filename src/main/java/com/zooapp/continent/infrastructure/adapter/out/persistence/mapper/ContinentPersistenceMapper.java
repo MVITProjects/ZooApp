@@ -1,6 +1,7 @@
 package com.zooapp.continent.infrastructure.adapter.out.persistence.mapper;
 
 import com.zooapp.continent.domain.model.Continent;
+import com.zooapp.continent.domain.valueobject.ContinentName;
 import com.zooapp.continent.infrastructure.adapter.out.persistence.entity.ContinentEntity;
 import org.springframework.stereotype.Component;
 
@@ -8,7 +9,13 @@ import org.springframework.stereotype.Component;
 public class ContinentPersistenceMapper {
 
     public Continent toDomain(ContinentEntity e) {
-        return Continent.restore(e.getId(), e.getName(), e.getCreatedAt(), e.getUpdatedAt(), e.getDeletedAt());
+        return Continent.restore(
+                e.getId(),
+                ContinentName.of(e.getName()),
+                e.getCreatedAt(),
+                e.getUpdatedAt(),
+                e.getDeletedAt()
+        );
     }
 
     public ContinentEntity toEntity(Continent c) {
