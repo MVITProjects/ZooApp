@@ -15,6 +15,10 @@ spring:
       ddl-auto: update
     show-sql: true
 
+logging:
+  pattern:
+    correlation: "[%X{correlationId:-}] "
+
 app:
   security:
     api-key-header: X-API-KEY
