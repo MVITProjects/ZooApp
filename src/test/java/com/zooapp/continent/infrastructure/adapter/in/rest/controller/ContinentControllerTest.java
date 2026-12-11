@@ -12,6 +12,8 @@ import com.zooapp.continent.domain.valueobject.ContinentName;
 import com.zooapp.continent.infrastructure.adapter.in.rest.mapper.ContinentRestMapper;
 import com.zooapp.shared.infrastructure.adapter.in.rest.GlobalExceptionHandler;
 import com.zooapp.shared.infrastructure.security.SecurityConfig;
+import com.zooapp.shared.infrastructure.web.CorrelationIdFilter;
+import com.zooapp.shared.infrastructure.web.CorrelationIdProblemAdvice;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -26,7 +28,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(ContinentController.class)
 @EnableWebSecurity
-@Import({ContinentRestMapper.class, ContinentExceptionHandler.class, GlobalExceptionHandler.class, SecurityConfig.class})
+@Import({ContinentRestMapper.class, ContinentExceptionHandler.class, GlobalExceptionHandler.class, SecurityConfig.class,
+        CorrelationIdFilter.class, CorrelationIdProblemAdvice.class})
 class ContinentControllerTest {
 
     static final String KEY = "X-API-KEY";
@@ -118,5 +121,20 @@ class ContinentControllerTest {
     @Test
     void missingApiKeyIsUnauthorized() throws Exception {
         mvc.perform(get(URL)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void errorBodiesCarryCorrelationId() throws Exception {
+        doThrow(new ContinentNotFoundException("nf")).when(get).execute(any());
+        mvc.perform(get(URL + "/" + UUID.randomUUID()).header(KEY, KEY_VALUE).header("X-Correlation-ID", "req-7"))
+                .andExpect(status().isNotFound())
+                .andExpect(header().string("X-Correlation-ID", "req-7"))
+                .andExpect(jsonPath("$.correlationId").value("req-7"));
+
+        when(create.execute(any())).thenThrow(new DuplicateContinentNameException("dup"));
+        mvc.perform(post(URL).header(KEY, KEY_VALUE).header("X-Correlation-ID", "req-8")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Africa\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.correlationId").value("req-8"));
     }
 }
