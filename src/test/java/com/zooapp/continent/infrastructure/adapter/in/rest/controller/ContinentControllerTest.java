@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.zooapp.continent.application.port.in.*;
 import com.zooapp.continent.domain.exception.*;
 import com.zooapp.continent.domain.model.Continent;
+import com.zooapp.continent.domain.valueobject.ContinentName;
 import com.zooapp.continent.infrastructure.adapter.in.rest.mapper.ContinentRestMapper;
 import com.zooapp.shared.infrastructure.adapter.in.rest.GlobalExceptionHandler;
 import com.zooapp.shared.infrastructure.security.SecurityConfig;
@@ -40,7 +41,7 @@ class ContinentControllerTest {
     @MockitoBean DeleteContinentUseCase delete;
 
     Continent sample(UUID id, String name) {
-        return Continent.restore(id, name, Instant.now(), Instant.now(), null);
+        return Continent.restore(id, ContinentName.of(name), Instant.now(), Instant.now(), null);
     }
 
     @Test

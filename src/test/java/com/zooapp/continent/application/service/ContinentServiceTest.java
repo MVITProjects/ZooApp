@@ -23,7 +23,7 @@ class ContinentServiceTest {
 
         public Continent save(Continent c) {
             UUID id = c.getId() != null ? c.getId() : UUID.randomUUID();
-            Continent saved = Continent.restore(id, c.getName(), Instant.now(), Instant.now(), c.getDeletedAt());
+            Continent saved = Continent.restore(id, c.getContinentName(), Instant.now(), Instant.now(), c.getDeletedAt());
             store.put(id, saved);
             return saved;
         }

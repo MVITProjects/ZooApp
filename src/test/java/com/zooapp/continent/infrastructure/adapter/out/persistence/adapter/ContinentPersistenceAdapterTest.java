@@ -3,6 +3,7 @@ package com.zooapp.continent.infrastructure.adapter.out.persistence.adapter;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.zooapp.continent.domain.model.Continent;
+import com.zooapp.continent.domain.valueobject.ContinentName;
 import com.zooapp.continent.infrastructure.adapter.out.persistence.mapper.ContinentPersistenceMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,13 +19,13 @@ class ContinentPersistenceAdapterTest {
 
     @Test
     void savesWithAuditTimestampsAndUpdates() throws Exception {
-        Continent saved = adapter.save(Continent.create("Africa"));
+        Continent saved = adapter.save(Continent.create(ContinentName.of("Africa")));
         assertNotNull(saved.getId());
         assertNotNull(saved.getCreatedAt());
         assertEquals(saved.getCreatedAt(), saved.getUpdatedAt());
 
         Thread.sleep(5);
-        saved.rename("Afrika");
+        saved.rename(ContinentName.of("Afrika"));
         Continent updated = adapter.save(saved);
         assertEquals("Afrika", updated.getName());
         assertEquals(saved.getCreatedAt(), updated.getCreatedAt());
@@ -33,8 +34,8 @@ class ContinentPersistenceAdapterTest {
 
     @Test
     void softDeletedExcludedAndNameCheckIgnoresCaseAndRemoved() {
-        Continent a = adapter.save(Continent.create("Africa"));
-        adapter.save(Continent.create("Asia"));
+        Continent a = adapter.save(Continent.create(ContinentName.of("Africa")));
+        adapter.save(Continent.create(ContinentName.of("Asia")));
         assertTrue(adapter.existsActiveByNameIgnoreCase("AFRICA", null));
         assertFalse(adapter.existsActiveByNameIgnoreCase("AFRICA", a.getId()));
 
