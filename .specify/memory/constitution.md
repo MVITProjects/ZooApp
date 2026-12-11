@@ -1,7 +1,8 @@
 <!--
 Sync Impact Report
-Version change: 1.1.0 -> 1.2.0
-Modified principles: IV (value objects live in domain/valueobject), V (layout adds domain/valueobject);
+Version change: 1.2.0 -> 1.3.0
+Added: XIII (Adapter Call Logging & Correlation ID).
+Earlier (1.2.0): Modified principles: IV (value objects live in domain/valueobject), V (layout adds domain/valueobject);
   Added: XII (Value Objects for Domain Concepts).
   Earlier: XI (Primary & Foreign Key Naming). Previously: I-X (Inward Dependency, Three-Model Separation,
   Explicit Ports, Rich Domain, Package-by-Feature, Light CQRS, Single Entity per Table, Boundary
@@ -222,6 +223,33 @@ etc.) MUST be modelled as value objects, not as raw `String`/primitive fields wi
 Rationale: validation is defined once, invalid values cannot exist in the domain, and method
 signatures are self-describing and type-safe.
 
+### XIII. Adapter Call Logging & Correlation ID
+Every inbound REST call and every outbound persistence call MUST be logged so a request can be
+traced end to end.
+- Every `@RestController` method in `infrastructure/adapter/in/rest/controller` MUST log at
+  `INFO` immediately BEFORE invoking its use case (`Calling <UseCase>: <key identifiers>`) and
+  immediately AFTER it returns (`<UseCase> completed: <result id or count>`).
+- Every `@Repository` persistence adapter method in
+  `infrastructure/adapter/out/persistence/adapter` MUST log at `INFO` immediately BEFORE each call
+  to a JPA repository (`Calling <Repository>.<method>: <key arguments>`) and immediately AFTER it
+  returns (`<Repository>.<method> completed: <id, count, found or exists flag>`).
+- Logging MUST use Lombok `@Slf4j` with SLF4J parameterized messages (`log.info("...{}", x)`), never
+  string concatenation, `System.out` or `printStackTrace`.
+- Logs MUST contain identifiers and counts only. They MUST NOT contain entities, request/response
+  bodies, secrets (API keys), or personal data.
+- Logging MUST live only in `infrastructure`. `domain`, `application/command`, `application/query`,
+  `application/port` and `application/service` MUST NOT log.
+- Every HTTP request MUST carry a correlation ID: the `X-Correlation-ID` request header is reused
+  when it matches `^[A-Za-z0-9_-]{1,64}$`, otherwise a UUID is generated. It MUST be placed in the
+  SLF4J MDC under `correlationId` (printed via `logging.pattern.correlation`), returned in the
+  `X-Correlation-ID` response header, cleared in a `finally` block, and included as a
+  `correlationId` property in every error `ProblemDetail` body. Error handlers MUST return
+  `ProblemDetail` so the ID is added automatically.
+- New features MUST follow these rules from their first controller and persistence adapter.
+
+Rationale: uniform before/after logs tied to a correlation ID make request flow and failures
+diagnosable without a debugger, while keeping the core free of logging concerns.
+
 ## Architecture Blueprint & Constraints
 
 - Stack: Spring Boot 4.2.0, Java 21, Hibernate 7. Boot 4 modular coordinates MUST be used
@@ -243,6 +271,8 @@ signatures are self-describing and type-safe.
 - Primary keys MUST be named `id` and foreign keys `<table_singular>_id` (Principle XI).
 - Validated domain concepts MUST be value objects in `domain/valueobject` and entities MUST take
   them, not raw `String`/primitives, in `create`/`restore`/mutators (Principle XII).
+- Controllers and persistence adapters MUST log before/after every use-case / repository call with
+  `@Slf4j`, and every request MUST carry a correlation ID (Principle XIII).
 - This constitution is the authoritative rule set. `AGENTS.md` and `CLAUDE.md` summarize it and
   MUST be kept consistent with it on every amendment.
 
@@ -279,6 +309,10 @@ signatures are self-describing and type-safe.
   record (framework-free, rules enforced in its constructor), that entity `create`/`restore`/
   mutator signatures take value objects rather than raw `String`/primitives, and that no static
   `normalize`/`validate` helpers remain in entities.
+- Every change MUST include a check that every controller method logs before and after its use-case
+  call and every persistence adapter method logs before and after each JPA repository call (`@Slf4j`,
+  parameterized messages, identifiers/counts only, no entities, bodies or secrets), that no logging
+  exists in `domain` or `application`, and that error handlers return `ProblemDetail`.
 
 ## Governance
 
@@ -289,4 +323,4 @@ MINOR for new principles or materially expanded guidance, PATCH for clarificatio
 PRs and reviews MUST verify compliance, and any deviation MUST be justified in writing in
 the PR. Runtime guidance: `AGENTS.md` and `CLAUDE.md` (derived from this file).
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-11
+**Version**: 1.3.0 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-11
