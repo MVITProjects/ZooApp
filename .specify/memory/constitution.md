@@ -1,9 +1,11 @@
 <!--
 Sync Impact Report
-Version change: 1.0.0 -> 1.1.0
-Modified principles: none; Added: XI (Primary & Foreign Key Naming). Previously: I-X (Inward Dependency, Three-Model Separation,
-  Explicit Ports, Rich Domain, Package-by-Feature, Light CQRS, Single Entity per Table, Boundary
-  Validation, REST Versioning, Audit Timestamps)
+Version change: 1.1.0 -> 1.2.0
+Modified principles: III (domain/ list mentions value objects), IV (value objects own field
+  validation), V (layout adds domain/valueobject); Added: XII (Value Objects for Validated Fields).
+  Previously: I-XI (Inward Dependency, Three-Model Separation, Explicit Ports, Rich Domain,
+  Package-by-Feature, Light CQRS, Single Entity per Table, Boundary Validation, REST Versioning,
+  Audit Timestamps, Primary & Foreign Key Naming)
 Added sections: Architecture Blueprint & Constraints; Development Workflow & Quality Gates; Governance
 Removed sections: none
 Follow-up TODOs: create AGENTS.md and CLAUDE.md (derived summaries); schema.sql/diagram.md do not
@@ -56,7 +58,7 @@ Rationale: prevents coupling of the public API and the database schema to the do
   `@RestController`, `@Repository`, `@Component` in `infrastructure`) MUST use Lombok's
   `@RequiredArgsConstructor` with `private final` fields instead of a hand-written constructor.
   `@Autowired` field injection MUST NOT be used.
-- `domain/` (models, exceptions, domain services), `application/command`, `application/query`
+- `domain/` (models, value objects, exceptions, domain services), `application/command`, `application/query`
   and `application/port` MUST be 100% framework-free and Lombok-free (pure Java / records; no
   Spring, JPA, Jackson or Lombok annotations or imports). Only `application/service` MAY use
   `@Service` / `@Transactional` / `@RequiredArgsConstructor`.
@@ -66,7 +68,8 @@ feature avoids a proliferation of near-identical classes sharing the same outbou
 
 ### IV. Rich Domain Model
 Business invariants, state transitions and validation rules MUST live in `domain/model`
-entities and value objects, not in controllers, mappers or repositories. Business rule
+entities and value objects, not in controllers, mappers or repositories. Field-level
+validation and normalization MUST live in value objects (Principle XII), not inline in entities. Business rule
 violations MUST be expressed as exceptions in `domain/exception`. Domain services are allowed
 only when logic spans multiple entities.
 
@@ -76,13 +79,13 @@ Rationale: avoids anemic models and scattered rules.
 Every feature MUST live under `com.zooapp.<feature>/` using this layout:
 
 ```text
-domain/{model,exception,service}
+domain/{model,valueobject,exception,service}
 application/{command,query,port/in,port/out,service}
 infrastructure/{adapter/in/rest/{dto,mapper,controller},
                 adapter/out/persistence/{entity,mapper,adapter}}
 ```
 
-Features MUST be built in this order: (1) `domain/model` and `domain/exception`;
+Features MUST be built in this order: (1) `domain/valueobject`, `domain/model` and `domain/exception`;
 (2) `application/command`, `application/query`, `application/port/in` and `port/out`;
 (3) the feature's single `application/service` class;
 (4) `infrastructure/adapter/out` then `adapter/in`, with adapters and mappers annotated
@@ -198,6 +201,28 @@ every schema artifact, JPA mapping and migration derived from it.
 Rationale: a uniform, predictable key convention makes schemas, queries and mappings readable
 and removes per-table naming exceptions.
 
+### XII. Value Objects for Validated Fields
+Any domain field with validation, normalization or format rules (e.g. a name with trimming and a
+maximum length) MUST be modelled as an immutable value object in `domain/valueobject`, sibling of
+`domain/model` and `domain/exception`, and MUST NOT be validated inline in the entity.
+- Value objects MUST be pure-Java `record`s (or final immutable classes) that validate and
+  normalize in their constructor, so an instance is always valid. Violations MUST throw the
+  feature's `domain/exception` type (e.g. `ContinentName` throws `InvalidContinentNameException`).
+- Limits and derived values (e.g. `MAX_LENGTH`, comparison keys such as `key()`) MUST live in the
+  value object, not be duplicated in the entity, mappers or services.
+- Entities MUST hold the value object as the field type and build it via a factory such as
+  `ContinentName.of(String)` in `create`, `reconstitute` and mutators (e.g. `rename`). Entity
+  accessors MAY still expose the raw value (e.g. `getName(): String`) so mappers, DTOs and JPA
+  entities stay unchanged; JPA entities and DTOs MUST NOT depend on value objects as column types.
+- Value objects MUST follow Principles I and III (no Spring, JPA, Jackson, Lombok or
+  `jakarta.validation` imports) and MUST have their own plain-JUnit test mirroring the package
+  (e.g. `ContinentNameTest`); entity tests cover only aggregate behaviour.
+- Lengths and nullability MUST remain consistent with `db-diagrams/zoo_database.dbml`
+  (see Architecture Blueprint).
+
+Rationale: a single self-validating type removes duplicated rules, keeps entities focused on
+behaviour and makes invalid states unrepresentable.
+
 ## Architecture Blueprint & Constraints
 
 - Stack: Spring Boot 4.2.0, Java 21, Hibernate 7. Boot 4 modular coordinates MUST be used
@@ -217,6 +242,8 @@ and removes per-table naming exceptions.
 - JPA entities MUST populate `createdAt` and `updatedAt` via `@PrePersist` and `@PreUpdate`
   lifecycle callbacks (Principle X).
 - Primary keys MUST be named `id` and foreign keys `<table_singular>_id` (Principle XI).
+- Validated/normalized domain fields MUST be value objects in `domain/valueobject`
+  (Principle XII).
 - This constitution is the authoritative rule set. `AGENTS.md` and `CLAUDE.md` summarize it and
   MUST be kept consistent with it on every amendment.
 
@@ -248,6 +275,9 @@ and removes per-table naming exceptions.
 - Every change MUST include a check that every primary key column is named `id` and every
   foreign key column is named `<table_singular>_id` (e.g. `continent_id`) in the DBML schema and
   in JPA column/join-column mappings.
+- Every change MUST include a check that entities contain no inline field validation or
+  normalization (trim, length, format) that belongs in a value object in `domain/valueobject`,
+  and that each value object has its own unit test and no framework imports.
 
 ## Governance
 
@@ -258,4 +288,4 @@ MINOR for new principles or materially expanded guidance, PATCH for clarificatio
 PRs and reviews MUST verify compliance, and any deviation MUST be justified in writing in
 the PR. Runtime guidance: `AGENTS.md` and `CLAUDE.md` (derived from this file).
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-08
+**Version**: 1.2.0 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-13
