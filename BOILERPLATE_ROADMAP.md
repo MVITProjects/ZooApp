@@ -126,6 +126,18 @@ A study and implementation checklist to turn this project into a clean, producti
   - [ ] Add Spotless or Checkstyle plugin to `pom.xml`.
   - [ ] Add `.github/workflows/ci.yml` to run `./mvnw verify` on pull requests.
 
+### 12. Caching Strategy (Spring Cache + Redis / Caffeine)
+- **Why it matters**: Reduces database load and latency for read-heavy endpoints, and puts the Redis setup in `compose.yml` and `k8s/redis.yml` (see #5) to real use.
+- **What to study**:
+  - Spring Cache abstraction (`@EnableCaching`, `@Cacheable`, `@CachePut`, `@CacheEvict`) and keeping caching out of the `domain` layer.
+  - Core strategies & trade-offs: **Cache-Aside** (Spring's default with `@Cacheable`), TTL expiration, cache invalidation on writes, and in-memory (**Caffeine**) vs distributed (**Redis**).
+  - Redis serialization (`RedisCacheConfiguration` with JSON instead of default Java serialization) and graceful fallback on Redis errors (`CacheErrorHandler`).
+- **Tasks**:
+  - [ ] Add `spring-boot-starter-cache` plus your chosen provider (`spring-boot-starter-data-redis` for distributed caching, or `caffeine` for in-memory).
+  - [ ] Create a `CacheConfig` with `@EnableCaching`, default TTL, per-cache TTL overrides, and JSON value serialization (if using Redis).
+  - [ ] Configure `spring.cache.type: none` in `application-test.yml` by default (enabling it only in dedicated cache tests).
+  - [ ] Add a cache test verifying cache hits skip repeated repository calls and updates/deletes evict stale entries.
+
 ---
 
 ## Suggested Study & Implementation Order
@@ -137,3 +149,4 @@ A study and implementation checklist to turn this project into a clean, producti
 5. **Spring Boot Actuator + Docker + K8s probes** -> Production readiness (#7, #10)
 6. **OpenAPI / Swagger** -> Developer experience (#9)
 7. **ArchUnit + Spotless + GitHub Actions CI** -> Automated quality gates (#11)
+8. **Spring Cache + Redis / Caffeine** -> Caching strategy (#12)
