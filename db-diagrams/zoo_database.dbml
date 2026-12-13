@@ -13,6 +13,8 @@ Table continents {
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null, default: `now()`]
   deleted_at timestamptz [null]
+
+  Note: 'PostgreSQL only: CREATE UNIQUE INDEX uq_continents_name_active ON continents (lower(name)) WHERE deleted_at IS NULL; (names unique among active continents)'
 }
 
 Table families {
