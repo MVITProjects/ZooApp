@@ -7,14 +7,17 @@ A study and implementation checklist to turn this project into a clean, producti
 ## Phase 1: Fix Existing Bugs & Config Issues
 
 ### 1. Fix Failing Tests & Validate Configuration Properties
-- **Current issue**: `./mvnw test` fails with a `NullPointerException` in `ApiKeyFilter` because `src/test/resources/application.yml` replaces `src/main/resources/application.yml` and omits `app.security.*`.
+- **Original issue**: `./mvnw test` failed with a `NullPointerException` in `ApiKeyFilter` because `src/test/resources/application.yml` replaces `src/main/resources/application.yml` and omitted `app.security.*`. The test properties were added later; the remaining gap was fail-fast validation, now done.
 - **What to study**:
   - How Spring Boot loads `application.yml` vs `application-{profile}.yml` in `src/main/resources` and `src/test/resources`.
   - Validating `@ConfigurationProperties` records with `@Validated` and Jakarta Bean Validation (`@NotBlank`).
+- **Resources**:
+  - [Spring Boot: Externalized Configuration](https://docs.spring.io/spring-boot/reference/features/external-config.html)
+  - [Spring Boot: Validating `@ConfigurationProperties`](https://docs.spring.io/spring-boot/reference/features/external-config.html#features.external-config.typesafe-configuration-properties.validation)
 - **Tasks**:
-  - [ ] Add `@Validated` and `@NotBlank` to `SecurityProperties` so missing properties fail fast with a clear message at startup.
-  - [ ] Provide test security properties in `src/test/resources/application.yml` (or use `@ActiveProfiles("test")` with `application-test.yml`).
-  - [ ] Verify `./mvnw test` passes.
+  - [x] Add `@Validated` and `@NotBlank` to `SecurityProperties` so missing properties fail fast with a clear message at startup.
+  - [x] Provide test security properties in `src/test/resources/application.yml` (or use `@ActiveProfiles("test")` with `application-test.yml`).
+  - [x] Verify `./mvnw test` passes.
 
 ### 2. Separate Environment Profiles & Harden Defaults
 - **Current issue**: `src/main/resources/application.yml` defaults to H2 in-memory DB, `h2.console.enabled=true`, `ddl-auto: update`, `show-sql: true`, and `api-key: change-me`. Also, `spring.jpa.open-in-view` is not disabled.
@@ -22,6 +25,10 @@ A study and implementation checklist to turn this project into a clean, producti
   - Spring Profiles (`default`, `local`, `test`, `prod`).
   - Why `spring.jpa.open-in-view=false` matters (avoids hidden lazy-loading DB queries during JSON serialization and aligns with Hexagonal Architecture).
   - Why `ddl-auto: update` is unsafe in production (use `validate` + migration tool instead).
+- **Resources**:
+  - [Spring Boot: Profiles](https://docs.spring.io/spring-boot/reference/features/profiles.html)
+  - [Vlad Mihalcea: The Open Session in View Anti-Pattern](https://vladmihalcea.com/the-open-session-in-view-anti-pattern/)
+  - [Spring Boot: Initializing a Database Using Hibernate](https://docs.spring.io/spring-boot/how-to/data-initialization.html#howto.data-initialization.using-hibernate)
 - **Tasks**:
   - [ ] Make `application.yml` production-safe (PostgreSQL via env vars, `ddl-auto: validate`, `open-in-view: false`, `show-sql: false`, no default weak API key).
   - [ ] Create `application-local.yml` for local development (local Postgres from `compose.yml` or H2 + H2 console).
@@ -32,6 +39,9 @@ A study and implementation checklist to turn this project into a clean, producti
 - **Current issue**: `ResponseEnvelopeAdvice.supports(...)` returns `true` for every controller in the classpath.
 - **What to study**:
   - How `ResponseBodyAdvice` interacts with Spring Boot Actuator, `springdoc-openapi` (Swagger), and non-JSON responses (`byte[]`, `Resource`, `ResponseEntity<Void>`).
+- **Resources**:
+  - [Spring Framework: `ResponseBodyAdvice` Javadoc](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/servlet/mvc/method/annotation/ResponseBodyAdvice.html)
+  - [Spring Framework: `@ControllerAdvice` / `@RestControllerAdvice`](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-advice.html)
 - **Tasks**:
   - [ ] Restrict `@RestControllerAdvice(basePackages = "com.yourbasepackage")` so framework endpoints (Actuator, Swagger) are not wrapped.
   - [ ] Skip wrapping for `byte[]`, `Resource`, `ProblemDetail`, or already-wrapped `ApiResponse`.
@@ -43,6 +53,9 @@ A study and implementation checklist to turn this project into a clean, producti
   - **Constructor injection**: Constitution Principle III requires Lombok `@RequiredArgsConstructor`, while `SecurityErrorHandler`, `ResponseEnvelopeAdvice`, and `WebMvcConfig` use hand-written constructors.
 - **What to study**:
   - RFC 7807 (`ProblemDetail` in Spring 6 / Boot 3-4) vs custom response envelopes (`{ success, status, data }`) — pros and cons of each.
+- **Resources**:
+  - [Spring Framework: Error Responses (`ProblemDetail`)](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html)
+  - [RFC 9457: Problem Details for HTTP APIs (supersedes RFC 7807)](https://www.rfc-editor.org/rfc/rfc9457.html)
 - **Tasks**:
   - [ ] Decide on one error/response format (`ProblemDetail` or `ApiResponse`) and align both code and `constitution.md`.
   - [ ] Align Java version between `pom.xml` and `constitution.md`.
@@ -64,6 +77,9 @@ A study and implementation checklist to turn this project into a clean, producti
 - **What to study**:
   - Flyway basics (`src/main/resources/db/migration/V1__init.sql`, naming conventions, `spring.flyway.*`).
   - Combining Flyway with `spring.jpa.hibernate.ddl-auto: validate`.
+- **Resources**:
+  - [Spring Boot: Use a Higher-Level Database Migration Tool (Flyway)](https://docs.spring.io/spring-boot/how-to/data-initialization.html#howto.data-initialization.migration-tool.flyway)
+  - [Flyway Documentation: Migrations & Naming](https://documentation.red-gate.com/fd/migrations-184127470.html)
 - **Tasks**:
   - [ ] Add Flyway dependency (`flyway-core` + `flyway-database-postgresql`).
   - [ ] Create an initial baseline/example migration under `src/main/resources/db/migration/`.
@@ -75,6 +91,10 @@ A study and implementation checklist to turn this project into a clean, producti
   - `spring-boot-starter-actuator` endpoints (`/actuator/health`, `/actuator/health/liveness`, `/actuator/health/readiness`, `/actuator/info`, `/actuator/metrics`).
   - Securing Actuator endpoints in `SecurityConfig` (exposing only health probes publicly, protecting the rest).
   - Structured JSON logging (Spring Boot's built-in `logging.structured.format.console=ecs|logstash|gelf`).
+- **Resources**:
+  - [Spring Boot: Actuator Production-Ready Features](https://docs.spring.io/spring-boot/reference/actuator/index.html)
+  - [Spring Boot: Kubernetes Probes](https://docs.spring.io/spring-boot/reference/actuator/endpoints.html#actuator.endpoints.kubernetes-probes)
+  - [Spring Boot: Structured Logging](https://docs.spring.io/spring-boot/reference/features/logging.html#features.logging.structured)
 - **Tasks**:
   - [ ] Add `spring-boot-starter-actuator` to `pom.xml`.
   - [ ] Enable liveness/readiness probes (`management.endpoint.health.probes.enabled: true`).
@@ -86,6 +106,10 @@ A study and implementation checklist to turn this project into a clean, producti
 - **What to study**:
   - `@WebMvcTest` and MockMvc for testing filters, interceptors, security, and exception handling.
   - Testcontainers + `@ServiceConnection` in Spring Boot for zero-boilerplate PostgreSQL integration tests.
+- **Resources**:
+  - [Spring Boot: Auto-configured Spring MVC Tests (`@WebMvcTest`)](https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html#testing.spring-boot-applications.spring-mvc-tests)
+  - [Spring Boot: Testcontainers & `@ServiceConnection`](https://docs.spring.io/spring-boot/reference/testing/testcontainers.html)
+  - [Testcontainers for Java: PostgreSQL Module](https://java.testcontainers.org/modules/databases/postgres/)
 - **Tasks**:
   - [ ] Add tests for `CorrelationIdFilter` (valid header reuse, invalid header replacement, MDC cleanup).
   - [ ] Add tests for `ApiKeyFilter` & `SecurityErrorHandler` (missing key -> 401, wrong key -> 401, valid key -> 200).
@@ -99,6 +123,9 @@ A study and implementation checklist to turn this project into a clean, producti
   - `springdoc-openapi` compatibility with Spring Boot 4.
   - Configuring `X-API-KEY` security scheme in OpenAPI so Swagger UI can send the header.
   - Disabling Swagger UI in production profiles.
+- **Resources**:
+  - [springdoc-openapi Official Documentation](https://springdoc.org/)
+  - [Swagger / OpenAPI Guide: API Keys Authentication](https://swagger.io/docs/specification/v3_0/authentication/api-keys/)
 - **Tasks**:
   - [ ] Add `springdoc-openapi-starter-webmvc-ui` (verify Spring Boot 4 compatible version).
   - [ ] Configure global `X-API-KEY` security scheme in an `OpenApiConfig`.
@@ -110,6 +137,10 @@ A study and implementation checklist to turn this project into a clean, producti
   - Multi-stage Dockerfiles for Java (build stage with Maven + minimal JRE runtime stage, non-root user).
   - Spring Boot layered JARs or Cloud Native Buildpacks (`./mvnw spring-boot:build-image`).
   - K8s `Deployment`, `Service`, `ConfigMap`, `Secret`, and HTTP probes pointing to `/actuator/health/readiness` and `/actuator/health/liveness`.
+- **Resources**:
+  - [Spring Boot: Efficient Container Images & Layered JARs](https://docs.spring.io/spring-boot/reference/packaging/container-images/dockerfiles.html)
+  - [Docker Docs: Multi-Stage Builds](https://docs.docker.com/build/building/multi-stage/)
+  - [Kubernetes Docs: Configure Liveness, Readiness and Startup Probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)
 - **Tasks**:
   - [ ] Create a multi-stage `Dockerfile` and `.dockerignore`.
   - [ ] Add an `app` service to `compose.yml` (optional profile) or document running locally.
@@ -121,6 +152,10 @@ A study and implementation checklist to turn this project into a clean, producti
   - **ArchUnit**: Writing JUnit tests that enforce package dependencies (`domain` has no Spring/JPA/Lombok imports, `infrastructure -> application -> domain` only).
   - **Spotless** or **Checkstyle**: Automated code formatting/linting in Maven.
   - **GitHub Actions**: Running `./mvnw verify` on every push and PR.
+- **Resources**:
+  - [ArchUnit User Guide](https://www.archunit.org/userguide/html/000_Index.html)
+  - [Spotless Maven Plugin](https://github.com/diffplug/spotless/tree/main/plugin-maven)
+  - [GitHub Actions: Building and Testing Java with Maven](https://docs.github.com/en/actions/use-cases-and-examples/building-and-testing/building-and-testing-java-with-maven)
 - **Tasks**:
   - [ ] Add ArchUnit (`archunit-junit5`) and write architecture tests matching `constitution.md`.
   - [ ] Add Spotless or Checkstyle plugin to `pom.xml`.
@@ -132,6 +167,11 @@ A study and implementation checklist to turn this project into a clean, producti
   - Spring Cache abstraction (`@EnableCaching`, `@Cacheable`, `@CachePut`, `@CacheEvict`) and keeping caching out of the `domain` layer.
   - Core strategies & trade-offs: **Cache-Aside** (Spring's default with `@Cacheable`), TTL expiration, cache invalidation on writes, and in-memory (**Caffeine**) vs distributed (**Redis**).
   - Redis serialization (`RedisCacheConfiguration` with JSON instead of default Java serialization) and graceful fallback on Redis errors (`CacheErrorHandler`).
+- **Resources**:
+  - [Spring Boot: Caching](https://docs.spring.io/spring-boot/reference/io/caching.html)
+  - [Spring Framework: Cache Abstraction](https://docs.spring.io/spring-framework/reference/integration/cache.html)
+  - [Spring Data Redis: Redis Cache](https://docs.spring.io/spring-data/redis/reference/redis/redis-cache.html)
+  - [Caffeine Cache Wiki](https://github.com/ben-manes/caffeine/wiki)
 - **Tasks**:
   - [ ] Add `spring-boot-starter-cache` plus your chosen provider (`spring-boot-starter-data-redis` for distributed caching, or `caffeine` for in-memory).
   - [ ] Create a `CacheConfig` with `@EnableCaching`, default TTL, per-cache TTL overrides, and JSON value serialization (if using Redis).
