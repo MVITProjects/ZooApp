@@ -1,8 +1,11 @@
 package com.zooapp.shared.infrastructure.security;
 
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.validation.annotation.Validated;
 
-/** Binds the {@code app.security.*} properties. */
+/** Binds the {@code app.security.*} properties. Startup fails if any is missing or blank. */
+@Validated
 @ConfigurationProperties(prefix = "app.security")
-public record SecurityProperties(String apiKeyHeader, String apiKey) {
+public record SecurityProperties(@NotBlank String apiKeyHeader, @NotBlank String apiKey) {
 }
