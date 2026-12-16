@@ -1,0 +1,22 @@
+# Local development with an in-memory H2 database.
+# Start the app with `--spring.profiles.active=local`.
+spring:
+  datasource:
+    url: jdbc:h2:mem:zoodb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    show-sql: true
+    hibernate:
+      # No migrations yet (roadmap #6); switch to `validate` once Flyway lands.
+      ddl-auto: update
+
+app:
+  security:
+    api-key: local-dev-key
+    h2-console-enabled: true
