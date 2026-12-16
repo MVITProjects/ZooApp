@@ -23,7 +23,15 @@ class SecurityPropertiesTest {
                     SecurityProperties props = ctx.getBean(SecurityProperties.class);
                     assertThat(props.apiKeyHeader()).isEqualTo("X-API-KEY");
                     assertThat(props.apiKey()).isEqualTo("secret");
+                    assertThat(props.h2ConsoleEnabled()).isFalse();
                 });
+    }
+
+    @Test
+    void enablesH2ConsoleOnlyWhenExplicitlySet() {
+        runner.withPropertyValues("app.security.api-key-header=X-API-KEY", "app.security.api-key=secret",
+                        "app.security.h2-console-enabled=true")
+                .run(ctx -> assertThat(ctx.getBean(SecurityProperties.class).h2ConsoleEnabled()).isTrue());
     }
 
     @Test
