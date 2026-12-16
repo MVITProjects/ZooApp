@@ -30,10 +30,10 @@ A study and implementation checklist to turn this project into a clean, producti
   - [Vlad Mihalcea: The Open Session in View Anti-Pattern](https://vladmihalcea.com/the-open-session-in-view-anti-pattern/)
   - [Spring Boot: Initializing a Database Using Hibernate](https://docs.spring.io/spring-boot/how-to/data-initialization.html#howto.data-initialization.using-hibernate)
 - **Tasks**:
-  - [ ] Make `application.yml` production-safe (PostgreSQL via env vars, `ddl-auto: validate`, `open-in-view: false`, `show-sql: false`, no default weak API key).
-  - [ ] Create `application-local.yml` for local development (local Postgres from `compose.yml` or H2 + H2 console).
-  - [ ] Move H2 / `spring-boot-h2console` to `test` scope (or keep only if you explicitly want an in-memory local profile).
-  - [ ] If H2 console is kept for `local`, permit `/h2-console/**` only in the `local` profile.
+  - [x] Make `application.yml` production-safe (PostgreSQL via env vars, `ddl-auto: validate`, `open-in-view: false`, `show-sql: false`, no default weak API key).
+  - [x] Create `application-local.yml` for local development (local Postgres from `compose.yml` or H2 + H2 console).
+  - [x] Move H2 / `spring-boot-h2console` to `test` scope (or keep only if you explicitly want an in-memory local profile).
+  - [x] If H2 console is kept for `local`, permit `/h2-console/**` only in the `local` profile.
 
 ### 3. Restrict `ResponseEnvelopeAdvice` Scope
 - **Current issue**: `ResponseEnvelopeAdvice.supports(...)` returns `true` for every controller in the classpath.
