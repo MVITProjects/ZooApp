@@ -24,9 +24,14 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(new ApiKeyFilter(props.apiKeyHeader(), props.apiKey()), AnonymousAuthenticationFilter.class)
                 .exceptionHandling(e -> e.authenticationEntryPoint(errorHandler).accessDeniedHandler(errorHandler))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/public").permitAll()
-                        .anyRequest().authenticated());
+                .authorizeHttpRequests(auth -> {
+                    auth.requestMatchers("/public").permitAll();
+                    // Only the `local` profile enables the console (app.security.h2-console-enabled in application-local.yml).
+                    if (props.h2ConsoleEnabled()) {
+                        auth.requestMatchers("/h2-console/**").permitAll();
+                    }
+                    auth.anyRequest().authenticated();
+                });
         return http.build();
     }
 }
