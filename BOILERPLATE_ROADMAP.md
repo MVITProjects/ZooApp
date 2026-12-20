@@ -32,8 +32,8 @@ A study and implementation checklist to turn this project into a clean, producti
 - **Tasks**:
   - [x] Make `application.yml` production-safe (PostgreSQL via env vars, `ddl-auto: validate`, `open-in-view: false`, `show-sql: false`, no default weak API key).
   - [x] Create `application-local.yml` for local development (local Postgres from `compose.yml` or H2 + H2 console).
-  - [x] Move H2 / `spring-boot-h2console` to `test` scope (or keep only if you explicitly want an in-memory local profile).
-  - [x] If H2 console is kept for `local`, permit `/h2-console/**` only in the `local` profile.
+  - [x] Remove H2 / `spring-boot-h2console` (local runs on Postgres; tests use Testcontainers).
+  - [x] H2 console removed, so no `/h2-console/**` rule or `h2ConsoleEnabled` property remains.
 
 ### 3. Restrict `ResponseEnvelopeAdvice` Scope
 - **Current issue**: `ResponseEnvelopeAdvice.supports(...)` returns `true` for every controller in the classpath.
@@ -85,7 +85,7 @@ A study and implementation checklist to turn this project into a clean, producti
   - [x] Create an initial baseline/example migration under `src/main/resources/db/migration/`.
   - [x] Set `spring.jpa.hibernate.ddl-auto: validate` (`application-local.yml` no longer overrides it).
   - [x] Dev-only seed data: `db/seed/R__seed_todos.sql`, loaded only by the `local` profile via `spring.flyway.locations`.
-  - [x] `src/test/resources/application.yml` sets `spring.flyway.enabled: false` (H2); migrations are tested on Postgres via Testcontainers (step 8).
+  - [x] Tests run on Postgres via Testcontainers (step 8) with Flyway enabled and `ddl-auto: validate`; H2 was removed entirely.
 
 ### 7. Observability & Health Checks (Spring Boot Actuator)
 - **Why it matters**: Essential for Docker healthchecks, Kubernetes liveness/readiness probes, and monitoring.
