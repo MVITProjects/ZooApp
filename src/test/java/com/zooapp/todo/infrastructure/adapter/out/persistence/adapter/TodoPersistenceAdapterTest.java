@@ -10,11 +10,22 @@ import com.zooapp.todo.infrastructure.adapter.out.persistence.mapper.TodoPersist
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.zooapp.support.PostgresContainerConfig;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.test.context.TestPropertySource;
+import org.testcontainers.junit.jupiter.Testcontainers;
 import org.springframework.context.annotation.Import;
 
+/**
+ * Runs against real PostgreSQL (Testcontainers) with the actual Flyway migrations and
+ * {@code ddl-auto: validate}, so a drift between entity and migration fails here.
+ */
+@Testcontainers(disabledWithoutDocker = true)
 @DataJpaTest
-@Import({TodoPersistenceAdapter.class, TodoPersistenceMapper.class})
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@TestPropertySource(properties = {"spring.flyway.enabled=true", "spring.jpa.hibernate.ddl-auto=validate"})
+@Import({PostgresContainerConfig.class, TodoPersistenceAdapter.class, TodoPersistenceMapper.class})
 class TodoPersistenceAdapterTest {
 
     @Autowired
