@@ -13,6 +13,18 @@ spring:
     hibernate:
       ddl-auto: validate
 
+management:
+  endpoints:
+    web:
+      exposure:
+        # Only the health endpoint is exposed over HTTP; widen this list deliberately (and secure it).
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
 logging:
   pattern:
     level: "%5p [${spring.application.name:}] [%X{correlationId:-}]"

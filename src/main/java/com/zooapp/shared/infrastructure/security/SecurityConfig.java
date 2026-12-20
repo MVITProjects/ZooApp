@@ -26,6 +26,8 @@ public class SecurityConfig {
                 .exceptionHandling(e -> e.authenticationEntryPoint(errorHandler).accessDeniedHandler(errorHandler))
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers("/public").permitAll();
+                    // Health + liveness/readiness probes for Docker/Kubernetes; every other actuator endpoint stays protected.
+                    auth.requestMatchers("/actuator/health/**").permitAll();
                     // Only the `local` profile enables the console (app.security.h2-console-enabled in application-local.yml).
                     if (props.h2ConsoleEnabled()) {
                         auth.requestMatchers("/h2-console/**").permitAll();
