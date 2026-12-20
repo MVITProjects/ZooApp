@@ -13,7 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import com.zooapp.support.PostgresContainerConfig;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
-import org.springframework.test.context.TestPropertySource;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.springframework.context.annotation.Import;
 
@@ -24,7 +23,6 @@ import org.springframework.context.annotation.Import;
 @Testcontainers(disabledWithoutDocker = true)
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@TestPropertySource(properties = {"spring.flyway.enabled=true", "spring.jpa.hibernate.ddl-auto=validate"})
 @Import({PostgresContainerConfig.class, TodoPersistenceAdapter.class, TodoPersistenceMapper.class})
 class TodoPersistenceAdapterTest {
 

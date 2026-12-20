@@ -1,16 +1,9 @@
+# Tests run against real PostgreSQL via Testcontainers (see PostgresContainerConfig, which supplies the datasource).
+# Flyway migrations run and Hibernate only validates the schema, exactly like production.
 spring:
-  datasource:
-    url: jdbc:h2:mem:zoodb-test
-    driver-class-name: org.h2.Driver
-    username: sa
-    password:
-  # Default tests run on H2 with a Hibernate-generated schema. Persistence tests opt in to real Postgres (Testcontainers)
-  # with Flyway + ddl-auto=validate via PostgresContainerConfig and @TestPropertySource.
-  flyway:
-    enabled: false
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: validate
     open-in-view: false
 
 app:
