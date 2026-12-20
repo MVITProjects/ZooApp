@@ -1,5 +1,6 @@
 package com.zooapp.shared.infrastructure.web;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.core.MethodParameter;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ProblemDetail;
@@ -19,13 +20,10 @@ import tools.jackson.databind.json.JsonMapper;
  * {@link Resource}, {@link ProblemDetail} and already-wrapped bodies pass through.
  */
 @RestControllerAdvice(basePackages = "com.zooapp")
+@RequiredArgsConstructor
 public class ResponseEnvelopeAdvice implements ResponseBodyAdvice<Object> {
 
     private final JsonMapper jsonMapper;
-
-    public ResponseEnvelopeAdvice(JsonMapper jsonMapper) {
-        this.jsonMapper = jsonMapper;
-    }
 
     @Override
     public boolean supports(MethodParameter returnType, Class<? extends HttpMessageConverter<?>> converterType) {
@@ -36,7 +34,7 @@ public class ResponseEnvelopeAdvice implements ResponseBodyAdvice<Object> {
     public Object beforeBodyWrite(Object body, MethodParameter returnType, MediaType selectedContentType,
                                   Class<? extends HttpMessageConverter<?>> selectedConverterType,
                                   ServerHttpRequest request, ServerHttpResponse response) {
-        // Already wrapped (e.g. built by GlobalExceptionHandler) or not a JSON object payload.
+        // Already wrapped or not a JSON object payload.
         if (body instanceof ApiResponse<?>
                 || body instanceof ProblemDetail
                 || body instanceof byte[]
