@@ -225,7 +225,7 @@ behaviour and makes invalid states unrepresentable.
 
 ## Architecture Blueprint & Constraints
 
-- Stack: Spring Boot 4.2.0, Java 21, Hibernate 7. Boot 4 modular coordinates MUST be used
+- Stack: Spring Boot 4.2.0, Java 25, Hibernate 7. Boot 4 modular coordinates MUST be used
   (e.g. `spring-boot-starter-webmvc`), not Boot 3 ones.
 - Prefer `record`s for DTOs, commands and queries.
 - Request DTO validation constraints MUST stay consistent with `db-diagrams/zoo_database.dbml`;

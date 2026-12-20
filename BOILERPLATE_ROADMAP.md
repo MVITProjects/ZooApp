@@ -57,9 +57,9 @@ A study and implementation checklist to turn this project into a clean, producti
   - [Spring Framework: Error Responses (`ProblemDetail`)](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html)
   - [RFC 9457: Problem Details for HTTP APIs (supersedes RFC 7807)](https://www.rfc-editor.org/rfc/rfc9457.html)
 - **Tasks**:
-  - [ ] Decide on one error/response format (`ProblemDetail` or `ApiResponse`) and align both code and `constitution.md`.
-  - [ ] Align Java version between `pom.xml` and `constitution.md`.
-  - [ ] Standardize constructor injection style across all beans.
+  - [x] Decide on one error/response format: errors are RFC 9457 `ProblemDetail` (`application/problem+json`, field errors under `violations`); successful responses keep the `ApiResponse` envelope.
+  - [x] Align Java version between `pom.xml` and `constitution.md`.
+  - [x] Standardize constructor injection style across all beans.
 
 ### 5. Clean Up Project-Specific Leftovers
 - **Tasks**:
