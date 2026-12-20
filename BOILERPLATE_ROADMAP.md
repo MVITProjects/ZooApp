@@ -98,10 +98,10 @@ A study and implementation checklist to turn this project into a clean, producti
   - [Spring Boot: Kubernetes Probes](https://docs.spring.io/spring-boot/reference/actuator/endpoints.html#actuator.endpoints.kubernetes-probes)
   - [Spring Boot: Structured Logging](https://docs.spring.io/spring-boot/reference/features/logging.html#features.logging.structured)
 - **Tasks**:
-  - [ ] Add `spring-boot-starter-actuator` to `pom.xml`.
-  - [ ] Enable liveness/readiness probes (`management.endpoint.health.probes.enabled: true`).
-  - [ ] Permit `/actuator/health/**` in `SecurityConfig` and ensure `ResponseEnvelopeAdvice` does not wrap it.
-  - [ ] Configure structured JSON logging for production profile.
+  - [x] Add `spring-boot-starter-actuator` to `pom.xml`.
+  - [x] Enable liveness/readiness probes (`management.endpoint.health.probes.enabled: true`).
+  - [x] Permit `/actuator/health/**` in `SecurityConfig` and ensure `ResponseEnvelopeAdvice` does not wrap it.
+  - [x] Configure structured JSON logging for production profile.
 
 ### 8. Testing Foundation (Shared Infra Tests + Testcontainers)
 - **Why it matters**: A boilerplate's shared plumbing must be proven to work, and DB tests should run against real PostgreSQL rather than H2 (which differs in SQL dialect, constraints, and types).
