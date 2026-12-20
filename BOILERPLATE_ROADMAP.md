@@ -43,8 +43,8 @@ A study and implementation checklist to turn this project into a clean, producti
   - [Spring Framework: `ResponseBodyAdvice` Javadoc](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/servlet/mvc/method/annotation/ResponseBodyAdvice.html)
   - [Spring Framework: `@ControllerAdvice` / `@RestControllerAdvice`](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-advice.html)
 - **Tasks**:
-  - [ ] Restrict `@RestControllerAdvice(basePackages = "com.yourbasepackage")` so framework endpoints (Actuator, Swagger) are not wrapped.
-  - [ ] Skip wrapping for `byte[]`, `Resource`, `ProblemDetail`, or already-wrapped `ApiResponse`.
+  - [x] Restrict `@RestControllerAdvice(basePackages = "com.yourbasepackage")` so framework endpoints (Actuator, Swagger) are not wrapped.
+  - [x] Skip wrapping for `byte[]`, `Resource`, `ProblemDetail`, or already-wrapped `ApiResponse`.
 
 ### 4. Align Code & Architecture Constitution (`.specify/memory/constitution.md`)
 - **Current contradictions**:
