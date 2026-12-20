@@ -4,6 +4,9 @@ spring:
     driver-class-name: org.h2.Driver
     username: sa
     password:
+  # Tests run on H2 with Hibernate-generated schema; Flyway migrations are verified against Postgres once Testcontainers lands (roadmap #8).
+  flyway:
+    enabled: false
   jpa:
     hibernate:
       ddl-auto: create-drop
