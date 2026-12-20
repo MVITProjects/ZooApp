@@ -85,7 +85,7 @@ A study and implementation checklist to turn this project into a clean, producti
   - [x] Create an initial baseline/example migration under `src/main/resources/db/migration/`.
   - [x] Set `spring.jpa.hibernate.ddl-auto: validate` (`application-local.yml` no longer overrides it).
   - [x] Dev-only seed data: `db/seed/R__seed_todos.sql`, loaded only by the `local` profile via `spring.flyway.locations`.
-  - [x] `src/test/resources/application.yml` sets `spring.flyway.enabled: false` (H2); migrations get tested on Postgres in step 8 (Testcontainers).
+  - [x] `src/test/resources/application.yml` sets `spring.flyway.enabled: false` (H2); migrations are tested on Postgres via Testcontainers (step 8).
 
 ### 7. Observability & Health Checks (Spring Boot Actuator)
 - **Why it matters**: Essential for Docker healthchecks, Kubernetes liveness/readiness probes, and monitoring.
@@ -113,11 +113,11 @@ A study and implementation checklist to turn this project into a clean, producti
   - [Spring Boot: Testcontainers & `@ServiceConnection`](https://docs.spring.io/spring-boot/reference/testing/testcontainers.html)
   - [Testcontainers for Java: PostgreSQL Module](https://java.testcontainers.org/modules/databases/postgres/)
 - **Tasks**:
-  - [ ] Add tests for `CorrelationIdFilter` (valid header reuse, invalid header replacement, MDC cleanup).
-  - [ ] Add tests for `ApiKeyFilter` & `SecurityErrorHandler` (missing key -> 401, wrong key -> 401, valid key -> 200).
-  - [ ] Add tests for `GlobalExceptionHandler` (validation errors -> 400 with field violations, 404, 500).
-  - [ ] Add tests for `ResponseEnvelopeAdvice` (JSON objects, `String` responses, already-wrapped responses).
-  - [ ] Add Testcontainers (`spring-boot-testcontainers` + `org.testcontainers:postgresql`) for persistence integration tests.
+  - [x] Add tests for `CorrelationIdFilter` (valid header reuse, invalid header replacement, MDC cleanup).
+  - [x] Add tests for `ApiKeyFilter` & `SecurityErrorHandler` (missing key -> 401, wrong key -> 401, valid key -> 200).
+  - [x] Add tests for `GlobalExceptionHandler` (validation errors -> 400 with field violations, 404, 500).
+  - [x] Add tests for `ResponseEnvelopeAdvice` (JSON objects, `String` responses, already-wrapped responses).
+  - [x] Add Testcontainers (`spring-boot-testcontainers` + `org.testcontainers:postgresql`) for persistence integration tests.
 
 ### 9. API Documentation (OpenAPI / Swagger)
 - **Why it matters**: Interactive API docs and machine-readable OpenAPI specs out of the box.
