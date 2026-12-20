@@ -63,9 +63,9 @@ A study and implementation checklist to turn this project into a clean, producti
 
 ### 5. Clean Up Project-Specific Leftovers
 - **Tasks**:
-  - [ ] Remove empty leftover test directories (`src/test/java/com/zooapp/continent/`, `src/test/java/com/zooapp/todo/`).
-  - [ ] Decide whether Redis belongs in the boilerplate: either add `spring-boot-starter-data-redis` + config, or remove Redis from `compose.yml` and `k8s/redis.yml`.
-  - [ ] Verify PostgreSQL image tag in `compose.yml` and `k8s/postgres.yml` (currently `postgres:19-alpine`).
+  - [x] Remove empty leftover test directories (`continent/` no longer exists; `todo/` now holds real tests, and no empty dirs remain under `src/test`).
+  - [x] Decide whether Redis belongs in the boilerplate: **keep** it in `compose.yml` and `k8s/redis.yml`; the dependency + config are added in step 12 (caching).
+  - [x] Verify PostgreSQL image tag in `compose.yml` and `k8s/postgres.yml`: `postgres:19-alpine` (and `redis:8-alpine`) exist on Docker Hub.
   - [ ] When turning this into a template repo, generalize `com.zooapp`, `ZooappApplication`, `zoodb`, and remove `db-diagrams/zoo_database.dbml`.
 
 ---
@@ -81,9 +81,11 @@ A study and implementation checklist to turn this project into a clean, producti
   - [Spring Boot: Use a Higher-Level Database Migration Tool (Flyway)](https://docs.spring.io/spring-boot/how-to/data-initialization.html#howto.data-initialization.migration-tool.flyway)
   - [Flyway Documentation: Migrations & Naming](https://documentation.red-gate.com/fd/migrations-184127470.html)
 - **Tasks**:
-  - [ ] Add Flyway dependency (`flyway-core` + `flyway-database-postgresql`).
-  - [ ] Create an initial baseline/example migration under `src/main/resources/db/migration/`.
-  - [ ] Set `spring.jpa.hibernate.ddl-auto: validate`.
+  - [x] Add Flyway dependency (`flyway-core` + `flyway-database-postgresql`).
+  - [x] Create an initial baseline/example migration under `src/main/resources/db/migration/`.
+  - [x] Set `spring.jpa.hibernate.ddl-auto: validate` (`application-local.yml` no longer overrides it).
+  - [x] Dev-only seed data: `db/seed/R__seed_todos.sql`, loaded only by the `local` profile via `spring.flyway.locations`.
+  - [x] `src/test/resources/application.yml` sets `spring.flyway.enabled: false` (H2); migrations get tested on Postgres in step 8 (Testcontainers).
 
 ### 7. Observability & Health Checks (Spring Boot Actuator)
 - **Why it matters**: Essential for Docker healthchecks, Kubernetes liveness/readiness probes, and monitoring.
