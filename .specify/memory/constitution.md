@@ -252,7 +252,7 @@ behaviour and makes invalid states unrepresentable.
 - `./mvnw test` MUST pass after every change.
 - Tests MUST mirror the main package layout: plain JUnit for domain/application,
   `@WebMvcTest` for REST adapters, `@DataJpaTest` for persistence adapters.
-- Tests MUST be self-contained (H2/profiles) unless stated otherwise.
+- Tests MUST be self-contained (Testcontainers PostgreSQL/profiles) unless stated otherwise.
 - Every change MUST include a review that `domain`, `application/command`, `application/query`
   and `application/port` contain no Spring/JPA/Jackson/Lombok imports, and that
   `application/service` uses only `@Service` / `@Transactional` from Spring plus Lombok's
