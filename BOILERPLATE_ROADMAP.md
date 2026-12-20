@@ -129,9 +129,9 @@ A study and implementation checklist to turn this project into a clean, producti
   - [springdoc-openapi Official Documentation](https://springdoc.org/)
   - [Swagger / OpenAPI Guide: API Keys Authentication](https://swagger.io/docs/specification/v3_0/authentication/api-keys/)
 - **Tasks**:
-  - [ ] Add `springdoc-openapi-starter-webmvc-ui` (verify Spring Boot 4 compatible version).
-  - [ ] Configure global `X-API-KEY` security scheme in an `OpenApiConfig`.
-  - [ ] Permit `/v3/api-docs/**` and `/swagger-ui/**` in dev/local only.
+  - [x] Add `springdoc-openapi-starter-webmvc-ui` 3.2.1 (3.x line targets Spring Boot 4; version pinned in `springdoc.version`).
+  - [x] Configure global `X-API-KEY` security scheme in an `OpenApiConfig`.
+  - [x] Permit `/v3/api-docs/**` and `/swagger-ui/**` in dev/local only (springdoc disabled by default, enabled in `application-local.yml`; `SecurityConfig` permits the paths only when enabled).
 
 ### 10. Containerization & Kubernetes App Manifests
 - **Why it matters**: `compose.yml` and `k8s/` currently only run Postgres and Redis, not the Spring Boot app itself.
