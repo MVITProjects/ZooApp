@@ -1,0 +1,7 @@
+# Production profile: activate with SPRING_PROFILES_ACTIVE=prod.
+# JSON logs (one object per line, MDC such as correlationId included) for log aggregators.
+logging:
+  structured:
+    format:
+      console: ecs
+  # The plain-text level pattern is not used with structured logging.
