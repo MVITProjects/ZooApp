@@ -78,7 +78,7 @@ class TodoControllerTest {
         mvc.perform(post(BASE).header(KEY, "k").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"  \"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.data.violations[0].field").value("name"));
+                .andExpect(jsonPath("$.violations[0].field").value("name"));
     }
 
     @Test
