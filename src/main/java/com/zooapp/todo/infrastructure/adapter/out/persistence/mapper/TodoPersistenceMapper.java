@@ -8,8 +8,13 @@ import org.springframework.stereotype.Component;
 public class TodoPersistenceMapper {
 
     public Todo toDomain(TodoEntity entity) {
-        return Todo.reconstitute(entity.getId(), entity.getName(), entity.isDone(), entity.getCreatedAt(),
-                entity.getUpdatedAt(), entity.getDeletedAt());
+        return Todo.reconstitute(
+                entity.getId(),
+                entity.getName(),
+                entity.isDone(),
+                entity.getCreatedAt(),
+                entity.getUpdatedAt(),
+                entity.getDeletedAt());
     }
 
     public TodoEntity toEntity(Todo todo) {

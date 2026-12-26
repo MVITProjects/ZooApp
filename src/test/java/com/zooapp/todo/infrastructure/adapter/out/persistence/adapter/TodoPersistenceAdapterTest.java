@@ -5,16 +5,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.zooapp.support.PostgresContainerConfig;
 import com.zooapp.todo.domain.model.Todo;
 import com.zooapp.todo.infrastructure.adapter.out.persistence.mapper.TodoPersistenceMapper;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import com.zooapp.support.PostgresContainerConfig;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
-import org.testcontainers.junit.jupiter.Testcontainers;
 import org.springframework.context.annotation.Import;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
  * Runs against real PostgreSQL (Testcontainers) with the actual Flyway migrations and

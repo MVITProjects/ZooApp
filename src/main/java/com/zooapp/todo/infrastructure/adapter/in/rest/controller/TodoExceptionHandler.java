@@ -1,8 +1,8 @@
 package com.zooapp.todo.infrastructure.adapter.in.rest.controller;
 
+import com.zooapp.shared.infrastructure.web.ProblemDetails;
 import com.zooapp.todo.domain.exception.InvalidTodoNameException;
 import com.zooapp.todo.domain.exception.TodoNotFoundException;
-import com.zooapp.shared.infrastructure.web.ProblemDetails;
 import java.util.List;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -22,7 +22,9 @@ public class TodoExceptionHandler {
 
     @ExceptionHandler(InvalidTodoNameException.class)
     public ProblemDetail handleInvalidName(InvalidTodoNameException ex) {
-        return ProblemDetails.of(HttpStatus.BAD_REQUEST, ex.getMessage(),
+        return ProblemDetails.of(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage(),
                 List.of(new ProblemDetails.FieldViolation("name", ex.getMessage())));
     }
 }

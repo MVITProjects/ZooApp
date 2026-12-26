@@ -8,8 +8,7 @@ import org.springframework.http.ProblemDetail;
 /** Builds RFC 9457 {@link ProblemDetail} error bodies; the single error contract of the API. */
 public final class ProblemDetails {
 
-    private ProblemDetails() {
-    }
+    private ProblemDetails() {}
 
     public static ProblemDetail of(HttpStatusCode status, String detail) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
@@ -29,6 +28,5 @@ public final class ProblemDetails {
     }
 
     /** Field-level validation error, exposed under the {@code violations} extension member. */
-    public record FieldViolation(String field, String message) {
-    }
+    public record FieldViolation(String field, String message) {}
 }

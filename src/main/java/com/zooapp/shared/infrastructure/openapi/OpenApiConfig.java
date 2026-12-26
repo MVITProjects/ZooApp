@@ -27,10 +27,13 @@ public class OpenApiConfig {
     OpenAPI openApi(@Value("${spring.application.name:API}") String applicationName) {
         return new OpenAPI()
                 .info(new Info().title(applicationName + " API").version("v1"))
-                .components(new Components().addSecuritySchemes(API_KEY_SCHEME, new SecurityScheme()
-                        .type(SecurityScheme.Type.APIKEY)
-                        .in(SecurityScheme.In.HEADER)
-                        .name(securityProperties.apiKeyHeader())))
+                .components(new Components()
+                        .addSecuritySchemes(
+                                API_KEY_SCHEME,
+                                new SecurityScheme()
+                                        .type(SecurityScheme.Type.APIKEY)
+                                        .in(SecurityScheme.In.HEADER)
+                                        .name(securityProperties.apiKeyHeader())))
                 .addSecurityItem(new SecurityRequirement().addList(API_KEY_SCHEME));
     }
 }

@@ -26,8 +26,8 @@ public final class Todo {
         return new Todo(null, TodoName.of(name), false, null, null, null);
     }
 
-    public static Todo reconstitute(UUID id, String name, boolean done, Instant createdAt, Instant updatedAt,
-                                    Instant deletedAt) {
+    public static Todo reconstitute(
+            UUID id, String name, boolean done, Instant createdAt, Instant updatedAt, Instant deletedAt) {
         return new Todo(id, TodoName.of(name), done, createdAt, updatedAt, deletedAt);
     }
 

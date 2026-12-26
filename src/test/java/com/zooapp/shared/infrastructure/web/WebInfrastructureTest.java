@@ -36,8 +36,14 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @EnableWebSecurity
 @WebMvcTest(WebInfrastructureTest.ProbeController.class)
-@Import({WebInfrastructureTest.ProbeController.class, SecurityConfig.class, SecurityErrorHandler.class,
-        RequestLoggingInterceptor.class, ResponseLoggingInterceptor.class, CorrelationIdFilter.class})
+@Import({
+    WebInfrastructureTest.ProbeController.class,
+    SecurityConfig.class,
+    SecurityErrorHandler.class,
+    RequestLoggingInterceptor.class,
+    ResponseLoggingInterceptor.class,
+    CorrelationIdFilter.class
+})
 @TestPropertySource(properties = {"app.security.api-key-header=X-API-KEY", "app.security.api-key=k"})
 class WebInfrastructureTest {
 
@@ -49,11 +55,9 @@ class WebInfrastructureTest {
     @RestController
     static class ProbeController {
 
-        record Payload(String name) {
-        }
+        record Payload(String name) {}
 
-        record Body(@NotBlank String name) {
-        }
+        record Body(@NotBlank String name) {}
 
         @GetMapping("/probe/object")
         Payload object() {
@@ -128,7 +132,9 @@ class WebInfrastructureTest {
 
         @Test
         void validationErrorReturns400WithFieldViolations() throws Exception {
-            mvc.perform(post("/probe/validate").header(KEY, "k").contentType(MediaType.APPLICATION_JSON)
+            mvc.perform(post("/probe/validate")
+                            .header(KEY, "k")
+                            .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"name\":\"\"}"))
                     .andExpect(status().isBadRequest())
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
@@ -139,7 +145,9 @@ class WebInfrastructureTest {
 
         @Test
         void malformedJsonReturns400() throws Exception {
-            mvc.perform(post("/probe/validate").header(KEY, "k").contentType(MediaType.APPLICATION_JSON)
+            mvc.perform(post("/probe/validate")
+                            .header(KEY, "k")
+                            .contentType(MediaType.APPLICATION_JSON)
                             .content("{not json"))
                     .andExpect(status().isBadRequest())
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));

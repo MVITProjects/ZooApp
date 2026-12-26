@@ -10,6 +10,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.zooapp.shared.infrastructure.security.SecurityConfig;
+import com.zooapp.shared.infrastructure.security.SecurityErrorHandler;
+import com.zooapp.shared.infrastructure.web.RequestLoggingInterceptor;
+import com.zooapp.shared.infrastructure.web.ResponseLoggingInterceptor;
 import com.zooapp.todo.application.port.in.CreateTodoUseCase;
 import com.zooapp.todo.application.port.in.DeleteTodoUseCase;
 import com.zooapp.todo.application.port.in.GetTodoUseCase;
@@ -18,10 +22,6 @@ import com.zooapp.todo.application.port.in.UpdateTodoUseCase;
 import com.zooapp.todo.domain.exception.TodoNotFoundException;
 import com.zooapp.todo.domain.model.Todo;
 import com.zooapp.todo.infrastructure.adapter.in.rest.mapper.TodoRestMapper;
-import com.zooapp.shared.infrastructure.security.SecurityConfig;
-import com.zooapp.shared.infrastructure.security.SecurityErrorHandler;
-import com.zooapp.shared.infrastructure.web.RequestLoggingInterceptor;
-import com.zooapp.shared.infrastructure.web.ResponseLoggingInterceptor;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -37,8 +37,14 @@ import org.springframework.test.web.servlet.MockMvc;
 
 @EnableWebSecurity
 @WebMvcTest(TodoController.class)
-@Import({SecurityConfig.class, SecurityErrorHandler.class, RequestLoggingInterceptor.class,
-        ResponseLoggingInterceptor.class, TodoRestMapper.class, TodoExceptionHandler.class})
+@Import({
+    SecurityConfig.class,
+    SecurityErrorHandler.class,
+    RequestLoggingInterceptor.class,
+    ResponseLoggingInterceptor.class,
+    TodoRestMapper.class,
+    TodoExceptionHandler.class
+})
 @TestPropertySource(properties = {"app.security.api-key-header=X-API-KEY", "app.security.api-key=k"})
 class TodoControllerTest {
 
@@ -47,14 +53,19 @@ class TodoControllerTest {
 
     @Autowired
     private MockMvc mvc;
+
     @MockitoBean
     private CreateTodoUseCase createTodo;
+
     @MockitoBean
     private GetTodoUseCase getTodo;
+
     @MockitoBean
     private ListTodosUseCase listTodos;
+
     @MockitoBean
     private UpdateTodoUseCase updateTodo;
+
     @MockitoBean
     private DeleteTodoUseCase deleteTodo;
 
@@ -66,7 +77,9 @@ class TodoControllerTest {
     void createReturns201() throws Exception {
         UUID id = UUID.randomUUID();
         given(createTodo.create(any())).willReturn(todo(id, "Buy food", false));
-        mvc.perform(post(BASE).header(KEY, "k").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post(BASE)
+                        .header(KEY, "k")
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Buy food\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.id").value(id.toString()))
@@ -75,7 +88,9 @@ class TodoControllerTest {
 
     @Test
     void createBlankNameReturns400WithFieldViolation() throws Exception {
-        mvc.perform(post(BASE).header(KEY, "k").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post(BASE)
+                        .header(KEY, "k")
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"  \"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.violations[0].field").value("name"));
@@ -103,15 +118,21 @@ class TodoControllerTest {
     void putReturns200And400And404() throws Exception {
         UUID id = UUID.randomUUID();
         given(updateTodo.update(any())).willReturn(todo(id, "b", true));
-        mvc.perform(put(BASE + "/" + id).header(KEY, "k").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put(BASE + "/" + id)
+                        .header(KEY, "k")
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"b\",\"done\":true}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.done").value(true));
-        mvc.perform(put(BASE + "/" + id).header(KEY, "k").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put(BASE + "/" + id)
+                        .header(KEY, "k")
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"\",\"done\":true}"))
                 .andExpect(status().isBadRequest());
         given(updateTodo.update(any())).willThrow(new TodoNotFoundException(id));
-        mvc.perform(put(BASE + "/" + id).header(KEY, "k").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put(BASE + "/" + id)
+                        .header(KEY, "k")
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"b\",\"done\":true}"))
                 .andExpect(status().isNotFound());
     }

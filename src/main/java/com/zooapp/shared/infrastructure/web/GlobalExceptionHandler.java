@@ -29,8 +29,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     /** Covers every standard Spring MVC exception (404, 405, 400, 415, ResponseStatusException, ...). */
     @Override
-    protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers,
-                                                             HttpStatusCode statusCode, WebRequest request) {
+    protected ResponseEntity<Object> handleExceptionInternal(
+            Exception ex, Object body, HttpHeaders headers, HttpStatusCode statusCode, WebRequest request) {
         if (statusCode.is5xxServerError()) {
             log.error("Server error: {}", ex.getMessage(), ex);
         }
@@ -38,14 +38,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @Override
-    protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
-                                                                  HttpHeaders headers, HttpStatusCode status,
-                                                                  WebRequest request) {
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(
+            MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         List<ProblemDetails.FieldViolation> violations = ex.getBindingResult().getFieldErrors().stream()
                 .map(f -> new ProblemDetails.FieldViolation(f.getField(), f.getDefaultMessage()))
                 .toList();
-        return handleExceptionInternal(ex, ProblemDetails.of(status, "Validation failed", violations),
-                headers, status, request);
+        return handleExceptionInternal(
+                ex, ProblemDetails.of(status, "Validation failed", violations), headers, status, request);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)

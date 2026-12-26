@@ -9,5 +9,5 @@ import org.springframework.validation.annotation.Validated;
  */
 @Validated
 @ConfigurationProperties(prefix = "app.security")
-public record SecurityProperties(@NotBlank String apiKeyHeader, @NotBlank String apiKey) {
-}
+public record SecurityProperties(
+        @NotBlank String apiKeyHeader, @NotBlank String apiKey) {}

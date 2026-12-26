@@ -46,7 +46,9 @@ public class TodoController {
 
     @GetMapping
     public List<TodoResponse> list() {
-        return listTodos.list(mapper.toListQuery()).stream().map(mapper::toResponse).toList();
+        return listTodos.list(mapper.toListQuery()).stream()
+                .map(mapper::toResponse)
+                .toList();
     }
 
     @GetMapping("/{id}")

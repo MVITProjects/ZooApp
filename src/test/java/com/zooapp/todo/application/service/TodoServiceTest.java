@@ -32,8 +32,13 @@ class TodoServiceTest {
         TodoRepositoryPort fake = new TodoRepositoryPort() {
             @Override
             public Todo save(Todo todo) {
-                Todo saved = Todo.reconstitute(todo.getId() != null ? todo.getId() : UUID.randomUUID(),
-                        todo.getName(), todo.isDone(), Instant.now(), Instant.now(), todo.getDeletedAt());
+                Todo saved = Todo.reconstitute(
+                        todo.getId() != null ? todo.getId() : UUID.randomUUID(),
+                        todo.getName(),
+                        todo.isDone(),
+                        Instant.now(),
+                        Instant.now(),
+                        todo.getDeletedAt());
                 store.removeIf(t -> t.getId().equals(saved.getId()));
                 store.add(saved);
                 return saved;
@@ -41,7 +46,9 @@ class TodoServiceTest {
 
             @Override
             public Optional<Todo> findActiveById(UUID id) {
-                return store.stream().filter(t -> t.getId().equals(id) && !t.isDeleted()).findFirst();
+                return store.stream()
+                        .filter(t -> t.getId().equals(id) && !t.isDeleted())
+                        .findFirst();
             }
 
             @Override
@@ -56,7 +63,8 @@ class TodoServiceTest {
     void createGetAndList() {
         Todo created = service.create(new CreateTodoCommand("Buy food"));
         assertFalse(created.isDone());
-        assertEquals(created.getId(), service.get(new GetTodoQuery(created.getId())).getId());
+        assertEquals(
+                created.getId(), service.get(new GetTodoQuery(created.getId())).getId());
         assertEquals(1, service.list(new ListTodosQuery()).size());
     }
 
@@ -80,10 +88,11 @@ class TodoServiceTest {
 
     @Test
     void updateUnknownOrInvalid() {
-        assertThrows(TodoNotFoundException.class,
-                () -> service.update(new UpdateTodoCommand(UUID.randomUUID(), "b", true)));
+        assertThrows(
+                TodoNotFoundException.class, () -> service.update(new UpdateTodoCommand(UUID.randomUUID(), "b", true)));
         Todo created = service.create(new CreateTodoCommand("a"));
-        assertThrows(InvalidTodoNameException.class,
+        assertThrows(
+                InvalidTodoNameException.class,
                 () -> service.update(new UpdateTodoCommand(created.getId(), " ", true)));
     }
 

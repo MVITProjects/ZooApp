@@ -35,8 +35,8 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
-                                    FilterChain chain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
         String id = request.getHeader(HEADER_NAME);
         if (id == null || !VALID.matcher(id).matches()) {
             id = UUID.randomUUID().toString();

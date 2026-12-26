@@ -68,6 +68,5 @@ class SecurityPropertiesTest {
 
     @Configuration
     @EnableConfigurationProperties(SecurityProperties.class)
-    static class TestConfig {
-    }
+    static class TestConfig {}
 }

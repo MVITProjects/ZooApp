@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
 import org.springframework.mock.web.MockFilterChain;
@@ -69,12 +69,14 @@ class CorrelationIdFilterTest {
     void clearsMdcWhenChainThrows() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         MockHttpServletResponse response = new MockHttpServletResponse();
-        assertThrows(IllegalStateException.class, () -> filter.doFilter(request, response, new MockFilterChain() {
-            @Override
-            public void doFilter(jakarta.servlet.ServletRequest req, jakarta.servlet.ServletResponse res) {
-                throw new IllegalStateException("boom");
-            }
-        }));
+        assertThrows(
+                IllegalStateException.class,
+                () -> filter.doFilter(request, response, new MockFilterChain() {
+                    @Override
+                    public void doFilter(jakarta.servlet.ServletRequest req, jakarta.servlet.ServletResponse res) {
+                        throw new IllegalStateException("boom");
+                    }
+                }));
         assertNull(MDC.get(CorrelationIdFilter.MDC_KEY));
     }
 }

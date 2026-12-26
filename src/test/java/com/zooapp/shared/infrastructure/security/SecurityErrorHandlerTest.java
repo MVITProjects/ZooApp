@@ -12,7 +12,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 class SecurityErrorHandlerTest {
 
-    private final SecurityErrorHandler handler = new SecurityErrorHandler(JsonMapper.builder().build());
+    private final SecurityErrorHandler handler =
+            new SecurityErrorHandler(JsonMapper.builder().build());
 
     @Test
     void commenceWrites401ProblemDetail() throws Exception {

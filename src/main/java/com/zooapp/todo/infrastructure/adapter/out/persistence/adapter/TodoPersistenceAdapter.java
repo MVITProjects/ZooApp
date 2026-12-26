@@ -28,6 +28,8 @@ public class TodoPersistenceAdapter implements TodoRepositoryPort {
 
     @Override
     public List<Todo> findAllActive() {
-        return repository.findAllByDeletedAtIsNull().stream().map(mapper::toDomain).toList();
+        return repository.findAllByDeletedAtIsNull().stream()
+                .map(mapper::toDomain)
+                .toList();
     }
 }

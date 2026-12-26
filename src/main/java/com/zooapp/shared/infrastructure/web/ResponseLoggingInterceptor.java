@@ -12,16 +12,25 @@ import org.springframework.web.servlet.HandlerInterceptor;
 public class ResponseLoggingInterceptor implements HandlerInterceptor {
 
     @Override
-    public void afterCompletion(HttpServletRequest request, HttpServletResponse response,
-                                Object handler, Exception ex) {
+    public void afterCompletion(
+            HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
         Object start = request.getAttribute(RequestLoggingInterceptor.START_TIME_ATTR);
         long ms = start instanceof Long s ? (System.nanoTime() - s) / 1_000_000 : -1;
         if (ex != null) {
-            log.error("Request failed: {} {} -> {} in {} ms", request.getMethod(),
-                    request.getRequestURI(), response.getStatus(), ms, ex);
+            log.error(
+                    "Request failed: {} {} -> {} in {} ms",
+                    request.getMethod(),
+                    request.getRequestURI(),
+                    response.getStatus(),
+                    ms,
+                    ex);
         } else {
-            log.info("Completed request: {} {} -> {} in {} ms", request.getMethod(),
-                    request.getRequestURI(), response.getStatus(), ms);
+            log.info(
+                    "Completed request: {} {} -> {} in {} ms",
+                    request.getMethod(),
+                    request.getRequestURI(),
+                    response.getStatus(),
+                    ms);
         }
     }
 }

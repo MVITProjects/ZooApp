@@ -36,7 +36,12 @@ public class TodoRestMapper {
     }
 
     public TodoResponse toResponse(Todo todo) {
-        return new TodoResponse(todo.getId(), todo.getName(), todo.isDone(), todo.getCreatedAt(),
-                todo.getUpdatedAt(), todo.getDeletedAt());
+        return new TodoResponse(
+                todo.getId(),
+                todo.getName(),
+                todo.isDone(),
+                todo.getCreatedAt(),
+                todo.getUpdatedAt(),
+                todo.getDeletedAt());
     }
 }

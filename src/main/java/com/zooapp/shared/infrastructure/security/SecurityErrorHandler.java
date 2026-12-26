@@ -29,21 +29,25 @@ public class SecurityErrorHandler implements AuthenticationEntryPoint, AccessDen
     private final JsonMapper jsonMapper;
 
     @Override
-    public void commence(HttpServletRequest request, HttpServletResponse response,
-                         AuthenticationException ex) throws IOException {
+    public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException ex)
+            throws IOException {
         write(request, response, HttpStatus.UNAUTHORIZED, "Authentication required");
     }
 
     @Override
-    public void handle(HttpServletRequest request, HttpServletResponse response,
-                       AccessDeniedException ex) throws IOException {
+    public void handle(HttpServletRequest request, HttpServletResponse response, AccessDeniedException ex)
+            throws IOException {
         write(request, response, HttpStatus.FORBIDDEN, "Access denied");
     }
 
-    private void write(HttpServletRequest request, HttpServletResponse response, HttpStatus status,
-                       String message) throws IOException {
-        log.warn("Rejected request: {} {} -> {} ({})", request.getMethod(), request.getRequestURI(),
-                status.value(), message);
+    private void write(HttpServletRequest request, HttpServletResponse response, HttpStatus status, String message)
+            throws IOException {
+        log.warn(
+                "Rejected request: {} {} -> {} ({})",
+                request.getMethod(),
+                request.getRequestURI(),
+                status.value(),
+                message);
         ProblemDetail problem = ProblemDetails.of(status, message);
         problem.setInstance(URI.create(request.getRequestURI()));
         response.setStatus(status.value());
