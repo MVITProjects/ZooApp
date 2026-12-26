@@ -171,9 +171,9 @@ A study and implementation checklist to turn this project into a clean, producti
   - [Spotless Maven Plugin](https://github.com/diffplug/spotless/tree/main/plugin-maven)
   - [GitHub Actions: Building and Testing Java with Maven](https://docs.github.com/en/actions/use-cases-and-examples/building-and-testing/building-and-testing-java-with-maven)
 - **Tasks**:
-  - [ ] Add ArchUnit (`archunit-junit5`) and write architecture tests matching `constitution.md`.
-  - [ ] Add Spotless or Checkstyle plugin to `pom.xml`.
-  - [ ] Add `.github/workflows/ci.yml` to run `./mvnw verify` on pull requests.
+  - [x] Add ArchUnit (`archunit-junit6`, matching the project's JUnit 6) and write architecture tests matching `constitution.md` (`src/test/java/com/zooapp/architecture/`; Lombok imports are checked by a source scan).
+  - [x] Add Spotless (palantir-java-format) to `pom.xml`: `./mvnw verify` checks formatting, `./mvnw spotless:apply` fixes it.
+  - [x] Add `.github/workflows/ci.yml` to run `./mvnw verify` on pull requests and pushes to `main` / `develop`.
 
 ### 12. Caching Strategy (Spring Cache + Redis / Caffeine)
 - **Why it matters**: Reduces database load and latency for read-heavy endpoints, and puts the Redis setup in `compose.yml` and `k8s/redis.yml` (see #5) to real use.
