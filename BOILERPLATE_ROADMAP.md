@@ -156,9 +156,9 @@ A study and implementation checklist to turn this project into a clean, producti
   - [Docker Docs: Multi-Stage Builds](https://docs.docker.com/build/building/multi-stage/)
   - [Kubernetes Docs: Configure Liveness, Readiness and Startup Probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)
 - **Tasks**:
-  - [ ] Create a multi-stage `Dockerfile` and `.dockerignore`.
-  - [ ] Add an `app` service to `compose.yml` (optional profile) or document running locally.
-  - [ ] Add `k8s/app.yml` with Deployment, Service, resource limits, and Actuator HTTP probes.
+  - [x] Create a multi-stage `Dockerfile` and `.dockerignore`.
+  - [x] Add an `app` service to `compose.yml` (optional profile) or document running locally.
+  - [x] Add `k8s/app.yml` with Deployment, Service, resource limits, and Actuator HTTP probes.
 
 ### 11. Architecture Enforcement & CI Pipeline
 - **Why it matters**: Automates the rules in `.specify/memory/constitution.md` so violations are caught by the build instead of manual code review.

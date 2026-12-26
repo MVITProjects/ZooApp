@@ -1,0 +1,127 @@
+# The application. Needs postgres.yml applied first.
+# For a local minikube cluster, build and load the image first:
+#   docker build -t zooapp:latest . && minikube image load zooapp:latest
+# Development key only, matching application-local.yml. Anyone with the repo can read it, so for a shared
+# cluster remove this Secret and create it by hand:
+#   kubectl create secret generic zooapp-secret --from-literal=API_KEY="$(openssl rand -hex 32)"
+apiVersion: v1
+kind: Secret
+metadata:
+  name: zooapp-secret
+  labels:
+    app: zooapp
+type: Opaque
+stringData:
+  API_KEY: local-dev-key
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: zooapp-config
+  labels:
+    app: zooapp
+data:
+  SPRING_PROFILES_ACTIVE: prod
+  DB_URL: jdbc:postgresql://postgres:5432/zoodb
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: zooapp
+  labels:
+    app: zooapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: zooapp
+  template:
+    metadata:
+      labels:
+        app: zooapp
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+      containers:
+        - name: zooapp
+          image: zooapp:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - configMapRef:
+                name: zooapp-config
+          env:
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_PASSWORD
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: zooapp-secret
+                  key: API_KEY
+          # Holds off the other probes while the JVM starts (up to 150s).
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 768Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            # Tomcat needs a writable temp directory.
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: zooapp
+  labels:
+    app: zooapp
+spec:
+  type: ClusterIP
+  selector:
+    app: zooapp
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
