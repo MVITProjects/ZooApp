@@ -1,0 +1,6 @@
+# Send only what the build needs; in particular never .env or local build output.
+*
+!mvnw
+!pom.xml
+!.mvn/
+!src/

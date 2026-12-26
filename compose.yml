@@ -1,5 +1,11 @@
+# Every service belongs to a profile:
+#   docker compose --profile infra up -d          Postgres and Redis (for running the app from the IDE or Maven)
+#   docker compose --profile app up -d --build    Everything, including the application
+#   docker compose --profile database up -d       Postgres only
+#   docker compose --profile cache up -d          Redis only
 services:
   postgres:
+    profiles: [infra, app, database]
     image: postgres:19-alpine
     container_name: zooapp-postgres
     restart: unless-stopped
@@ -18,6 +24,7 @@ services:
       retries: 5
 
   redis:
+    profiles: [infra, app, cache]
     image: redis:8-alpine
     container_name: zooapp-redis
     restart: unless-stopped
@@ -30,6 +37,32 @@ services:
       interval: 10s
       timeout: 3s
       retries: 5
+
+  # The application itself.
+  app:
+    profiles: [app]
+    build: .
+    image: zooapp:latest
+    container_name: zooapp-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-zoodb}
+      DB_USERNAME: ${POSTGRES_USER:-zooapp}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-zooapp}
+      # No default: the app refuses to start without it. (`:?` here would also break `up -d postgres`.)
+      API_KEY: ${API_KEY:-}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/actuator/health/readiness"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
 
 volumes:
   postgres-data:
