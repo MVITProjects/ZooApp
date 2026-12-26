@@ -39,4 +39,4 @@ logging:
 app:
   security:
     api-key-header: X-API-KEY
-    api-key: ${API_KEY}
+    api-key: ${API_KEY:}

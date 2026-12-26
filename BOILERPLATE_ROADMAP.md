@@ -68,6 +68,18 @@ A study and implementation checklist to turn this project into a clean, producti
   - [x] Verify PostgreSQL image tag in `compose.yml` and `k8s/postgres.yml`: `postgres:19-alpine` (and `redis:8-alpine`) exist on Docker Hub.
   - [ ] When turning this into a template repo, generalize `com.zooapp`, `ZooappApplication`, `zoodb`, and remove `db-diagrams/zoo_database.dbml`.
 
+### 5.1 Fail Fast When `API_KEY` Is Unset (Security)
+- **Original issue** (fixed): `application.yml` set `api-key: ${API_KEY}`. When `API_KEY` is unset, `@ConfigurationProperties` binding keeps the literal text `${API_KEY}`, which passed `@NotBlank`. The app started, and any request sending `X-API-KEY: ${API_KEY}` was authenticated (reproduced against the packaged jar: `200` on `/api/v1/todos`). This left a gap in #1 (fail fast) and #2 (no default weak API key).
+- **What to study**:
+  - How unresolved placeholders behave in `@ConfigurationProperties` binding compared with `@Value`.
+  - Empty placeholder defaults (`${API_KEY:}`) so that `@NotBlank` rejects a missing variable.
+- **Resources**:
+  - [Spring Boot: Property Placeholders](https://docs.spring.io/spring-boot/reference/features/external-config.html#features.external-config.files.property-placeholders)
+- **Tasks**:
+  - [x] Change `application.yml` to `api-key: ${API_KEY:}`.
+  - [x] Add a test proving startup fails without `API_KEY`. It must load the main `application.yml`, which `src/test/resources/application.yml` currently shadows.
+  - [x] Re-run the packaged app without `API_KEY` and confirm it refuses to start.
+
 ---
 
 ## Phase 2: Core Boilerplate Features to Study & Add
@@ -184,7 +196,7 @@ A study and implementation checklist to turn this project into a clean, producti
 
 ## Suggested Study & Implementation Order
 
-1. **Spring Profiles & `@ConfigurationProperties` validation** -> Fix Phase 1 (#1, #2)
+1. **Spring Profiles & `@ConfigurationProperties` validation** -> Fix Phase 1 (#1, #2, #5.1)
 2. **Error handling (`ProblemDetail` vs `ApiResponse`) & `ResponseBodyAdvice`** -> Fix Phase 1 (#3, #4)
 3. **MockMvc / `@WebMvcTest`** -> Test all shared infrastructure (#8a)
 4. **Flyway + `ddl-auto: validate` + Testcontainers** -> Real DB workflow (#6, #8b)
